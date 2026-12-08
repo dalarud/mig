@@ -3,16 +3,16 @@
 // nivåer och kriterier här så slår det igenom överallt.
 'use strict';
 (function (root) {
-  // Priser för en mindre sidoverksamhet. Slutpriser för privatpersoner
-  // (verksamheten antas vara momsbefriad under 120 000 kr/år – se KONCEPT.md).
+  // Låga trösklar: symboliska slutpriser för privatpersoner. Avgiften ska
+  // aldrig vara skälet till att någon avstår (momsbefriad verksamhet – se KONCEPT.md).
   const TJANSTER = [
     { id: 'bedomning', namn: 'Första bedömning', kort: 'Jag läser din ansökan och svarar om, hur och till vilket pris jag kan hjälpa.', pris: 0, alltidGratis: true, tid: '≈ 30 min' },
-    { id: 'samtal', namn: 'Vägledningssamtal', kort: '45 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 500, tid: '45 min' },
-    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 900, tid: '≈ 1,5 h' },
-    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 1200, tid: '≈ 2,5 h' },
-    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 1800, tid: '≈ 4 h' },
-    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande med bevisning och argument i rätt ordning.', pris: 2900, tid: '≈ 6 h' },
-    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 12 timmar.', pris: 5900, tid: '≤ 12 h' },
+    { id: 'samtal', namn: 'Vägledningssamtal', kort: '30 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 200, tid: '30 min' },
+    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 400, tid: '≈ 1,5 h' },
+    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 500, tid: '≈ 2,5 h' },
+    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 700, tid: '≈ 4 h' },
+    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande med bevisning och argument i rätt ordning.', pris: 900, tid: '≈ 6 h' },
+    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 12 timmar.', pris: 1900, tid: '≤ 12 h' },
   ];
 
   // Prisnivåer – andel av standardpris.

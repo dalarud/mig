@@ -39,21 +39,21 @@ Alternativ om Vidare är upptaget eller inte känns rätt:
 
 > Innan du bestämmer dig: kontrollera domän (vidare.se är troligen upptagen, så pröva t.ex. *vidaremigration.se* eller *vidare.nu*), sök i PRV:s varumärkesdatabas och hos Bolagsverket. "Vidare" är ett vanligt ord och därför ett svagt varumärke. Det går att använda, men kombinationen "Vidare Migrationsvägledning" är lättare att skydda.
 
-## 4. Tjänster och fasta priser
+## 4. Tjänster och priser: låga trösklar
 
-Priserna är satta för en **mindre sidoverksamhet**: tydligt under advokatpriser och låga nog för att sänka tröskeln, men inte så låga att arbetet uppfattas som slarvigt. Utåt visas de som **"högst"-priser**. Efter bedömningen kan priset bli lägre, eller noll.
+Grundprincipen är att **priset aldrig ska vara skälet till att någon avstår från hjälp.** Priserna är symboliska och visas utåt som "högst"-priser. Efter bedömningen blir priset ofta lägre eller noll.
 
 | Tjänst | Omfattning | Högst |
 |---|---|---|
-| **Första bedömning** | Läser ansökan och ger skriftligt besked om, hur och till vilket pris | **Alltid 0 kr** |
-| Vägledningssamtal | 45 min video/telefon | 500 kr |
-| Granskning inför ansökan | Visum, UT eller medborgarskap före inlämning | 900 kr |
-| Beslutsgenomgång | Skriftlig analys av beslutet | 1 200 kr |
-| Yttrande / komplettering | Formulerat underlag till myndighet eller domstol | 1 800 kr |
-| Överklagande | Färdigt överklagande | 2 900 kr |
-| Ärendestöd hela vägen | Ombud genom ärendet, upp till 12 h | 5 900 kr |
+| **Första bedömning** | Skriftligt besked om, hur och till vilket pris | **Alltid 0 kr** |
+| Vägledningssamtal | 30 min video/telefon | 200 kr |
+| Granskning inför ansökan | Visum, UT eller medborgarskap | 400 kr |
+| Beslutsgenomgång | Skriftlig analys av beslutet | 500 kr |
+| Yttrande / komplettering | Formulerat underlag | 700 kr |
+| Överklagande | Färdigt överklagande | 900 kr |
+| Ärendestöd hela vägen | Ombud genom ärendet, upp till 12 h | 1 900 kr |
 
-Arbetsgivare och företag får pris efter offert, i praktiken cirka 150 % av listpriset. Alla priser finns på ett ställe, i `public/modell.js`.
+Två inslag gör de låga priserna hållbara. **Arbetsgivare** betalar efter offert. **Den som vill kan betala mer** än priset, och mellanskillnaden går till någon som inte kan betala (det står på sidan). Alla priser finns i `public/modell.js`.
 
 ## 5. Behovsprövning och avgiftstrappa (internt, visas inte utåt)
 
@@ -97,28 +97,23 @@ Sex kriterier, 0–3 poäng vardera: brådska, konsekvens, sårbarhet, komplexit
 
 Bedömningen är alltid gratis. Ingen betalning tas ut för hjälp som inte kan påverka utfallet. Spärrar (jäv, offentligt biträde, kräver advokat, kapacitet) leder till hänvisning. En månadskvot gäller för avgiftsfria ärenden. Du har alltid sista ordet. Inga framgångsavgifter tas ut.
 
-## 6. Ekonomin: realistisk sidoverksamhet
+## 6. Ekonomin: en sidoverksamhet med låg tröskel
 
-Antag ungefär 30 timmar per månad.
+Med cirka 30 timmar i månaden och samma blandning som tidigare (några betalande överklaganden och genomgångar, arbetsgivargranskningar och en tredjedel gratisarbete) blir intäkten i storleksordningen **5 000–7 000 kr i månaden**. Det är mindre en inkomstkälla än en verksamhet som bär sina egna kostnader (försäkring, hosting, domän) och ersätter en del av tiden.
 
-| Uppdrag | Nivå | Intäkt | Timmar |
-|---|---|---|---|
-| 3 granskningar åt en arbetsgivare | 150 % | 4 050 | 4,5 |
-| 1 överklagande | 100 % | 2 900 | 6 |
-| 1 överklagande | gratis | 0 | 6 |
-| 2 beslutsgenomgångar | 100 % + 50 % | 1 800 | 5 |
-| 3 samtal | 100, 100, 0 % | 1 000 | 2,5 |
-| ~8 kostnadsfria bedömningar | 0 % | 0 | 4 |
-| **Summa** | | **≈ 9 750 kr/mån** | **≈ 28 h** |
+Konsekvenser:
+- **Momsbefrielse** (under 120 000 kr/år) gäller med god marginal, så listpriserna är slutpriser.
+- **Driftform**: enskild firma är enklast. Om verksamheten i princip ska gå jämnt ut kan en **ideell förening** vara ett alternativ. Den kan ta emot gåvor och bidrag och signalerar tydligt att det inte är vinstdrivande.
+- **Inkomsthävstänger** som inte höjer tröskeln för privatpersoner: avtal med arbetsgivare, föreläsningar för kommuner och HR-avdelningar, och frivilliga "betala vidare"-belopp.
+- Låga priser ökar efterfrågan. Kvoten för avgiftsfria ärenden och svarslöftet på tre dagar behöver följas, så att kapaciteten inte tar slut.
 
-Det blir knappt **117 000 kr per år**, alltså strax under gränsen för **momsbefrielse (120 000 kr/år)**. Ansök om momsbefrielse hos Skatteverket, så är listpriserna slutpriser. Ungefär en tredjedel av tiden går till kostnadsfri hjälp. Vill du tjäna mer är **arbetsgivare** (klippkort eller avtal om granskning) och **föreläsningar** de enkla hävstängerna, inte högre priser för privatpersoner.
+## 6b. Trafik: fyra gratisverktyg
 
-## 6b. Trafik: tre gratisverktyg
-
-Verktygen tar emot människor precis när de söker hjälp, ger verkligt värde utan krav och leder vidare till en kostnadsfri bedömning med uppgifterna redan ifyllda. Allt räknas ut i webbläsaren, och inga uppgifter sparas.
+Beslutsröntgen är flaggskeppet. Den gör sidans idé, ett beslut som läses om av någon som har skrivit dem, till ett verktyg som besökaren kan använda på sitt eget beslut. Verktygen tar emot människor precis när de söker hjälp, ger verkligt värde utan krav och leder vidare till en kostnadsfri bedömning med uppgifterna redan ifyllda. Allt räknas ut i webbläsaren, och inga uppgifter sparas.
 
 | Verktyg | Vad det löser | Varför det saknas i dag | Sökord att äga |
 |---|---|---|---|
+| **Beslutsröntgen** (`/verktyg/beslutsrontgen/`) | Klistra in beslutstexten. Varje mening klassas som fakta, bedömning, brist, trovärdighet, osäkerhet eller samlad bedömning. Verktyget markerar beviskrav ("styrkt" eller "sannolikt") och förklarar lagrum (UtlL, FL, medborgarskapslagen, MIG-avgöranden). Det flaggar typiska brister: barn nämns men inte barnets bästa, inga lagrum (32 § FL), mest bedömningar och få fakta, att asyl eller utvisning ger rätt till offentligt biträde. Resultatet är en numrerad checklista över vad överklagandet ska bemöta. | Ingen erbjuder en analys av själva beslutstexten. Juridiska AI-tjänster skickar text till externa servrar, men här stannar allt i webbläsaren. Verktyget är regelbaserat, går att förklara och bygger på hur beslut faktiskt skrivs. | "förstå avslagsbeslut", "överklaga avslag migrationsverket", "seriöst menat förhållande avslag" |
 | **Fristkollen** (`/verktyg/frist/`) | Sista dag att överklaga utifrån delgivningssätt (direkt, kvitto eller förenklad delgivning +2 v) och helgregeln (lag 1930:173), med en kalender och en påminnelse som .ics-fil | Beslut anger "tre veckor från delgivning", vilket många räknar fel på, särskilt vid förenklad delgivning och runt jul och påsk | "överklaga beslut migrationsverket frist", "tre veckor delgivning", "förenklad delgivning" |
 | **Väntat för länge?** (`/verktyg/vantetid/`) | Visar hur länge personen har väntat och när 6 månader har gått. Skriver en färdig begäran enligt 12 § FL, visar fyraveckorsfristen och lägger in en påminnelse | Mycket få känner till rätten att begära avgörande, och väntan på medborgarskap och arbetstillstånd är ett av de största irritationsmomenten | "lång handläggningstid medborgarskap", "migrationsverket svarar inte", "begära avgörande" |
 | **Visumavslag förklarat** (`/verktyg/visumavslag/`) | Kryssa i samma skäl som på EU:s avslagsblankett och få veta vad de betyder, hur ambassaden resonerar och vad som stärker nästa ansökan | Blanketten är kryptisk, och ingen förklarar den från ambassadens perspektiv. Det är din unika kompetens. | "avslag visum skäl 9", "visum avslag återvändande", "refused schengen visa reason" |
@@ -126,6 +121,7 @@ Verktygen tar emot människor precis när de söker hjälp, ger verkligt värde 
 Varje verktyg skickar vidare till `/ansok/` med typ, skede, frist och myndighet ifyllda, och med källan (`kalla`) sparad. Då ser du i baksidan vilket verktyg ärendet kom från.
 
 **Nästa steg för trafiken:**
+- utöka Beslutsröntgens regelverk med fraser och lagrum från riktiga beslut (anonymiserade), och med regler för visum- och medborgarskapsbeslut
 - engelska versioner av verktygen, särskilt visumverktyget (de som söker sitter ofta utomlands)
 - en kort guidesida per vanligt avslagsskäl
 - dela verktygen med ideella organisationer, kommunernas flyktingsamordnare och HR-nätverk

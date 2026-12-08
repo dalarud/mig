@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beslutsröntgen – analysera ditt avslagsbeslut från Migrationsverket | Vidare</title>
+<meta name="description" content="Klistra in texten från ditt beslut. Beslutsröntgen skiljer fakta från bedömningar, markerar brister och trovärdighetsfrågor, förklarar lagrum och beviskrav och gör en checklista för överklagandet. Allt sker i din webbläsare.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+    <nav class="nav-links" id="nav">
+      <a href="/verktyg/beslutsrontgen/">Beslutsröntgen</a>
+      <a href="/verktyg/frist/">Fristkollen</a>
+      <a href="/verktyg/vantetid/">Väntetid</a>
+      <a href="/verktyg/visumavslag/">Visumavslag</a>
+      <a href="/#avgifter">Avgifter</a>
+      <a href="/ansok/" class="btn btn-primary">Ansök om bedömning</a>
+    </nav>
+    <button class="menu-btn" aria-label="Meny" aria-controls="nav" aria-expanded="false">Meny</button>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">Vidare</a> / <a href="/verktyg/">Verktyg</a> / Beslutsröntgen</div>
+    <div class="tool-head">
+      <h1>Se ditt beslut som en beslutsfattare ser det.</h1>
+      <p>Ett avslag blandar fakta, bedömningar och påståenden om vad som saknas. Det är bedömningarna och bristerna ett överklagande ska angripa. Klistra in texten från ditt beslut så plockas det isär.</p>
+    </div>
+    <div class="paste">
+      <div>
+        <label for="text" class="label" style="font-weight:600;display:block;margin-bottom:8px">Texten från ditt beslut</label>
+        <textarea id="text" spellcheck="false" placeholder="Kopiera texten från beslutet, t.ex. från PDF:en på Mina sidor, och klistra in den här. Ta gärna med allt från ”Beslut” till ”Hur man överklagar”."></textarea>
+      </div>
+      <div class="paste-side">
+        <p><b>Texten lämnar aldrig din dator.</b> Analysen görs helt i din webbläsare. Ingenting skickas, sparas eller loggas.</p>
+        <p class="muted">Har du inget beslut till hands? Prova med ett påhittat exempel.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" type="button" id="ex">Visa exempel</button>
+          <button class="btn btn-ghost" type="button" id="clear">Rensa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="desk xray" id="res" hidden>
+    <div class="xray-grid">
+      <article class="sheet r-sheet" id="paper"></article>
+      <aside class="r-side">
+        <div id="side"></div>
+        <div class="r-actions">
+          <button class="btn btn-ghost" type="button" id="copy">Kopiera checklistan</button>
+          <a class="btn btn-primary" id="cta" href="/ansok/">Få hjälp med överklagandet</a>
+        </div>
+        <p class="fine">Röntgen läser språket i beslutet, inte juridiken i ditt ärende. Den kan missa saker och markera fel. Se den som ett sätt att läsa beslutet mer noggrant, inte som en bedömning.</p>
+      </aside>
+    </div>
+  </div>
+
+  <section class="tool-faq">
+    <div class="wrap">
+      <div class="cols">
+        <div><h3>Varför skilja på fakta och bedömningar?</h3><p>Fakta, som att ni gifte er 2022, är sällan det tvisten gäller. Bedömningar, som att förhållandet inte framstår som seriöst menat, är det domstolen prövar på nytt. Ett överklagande som lägger kraften på bedömningarna blir starkare.</p></div>
+        <div><h3>Vad är skillnaden mellan ”styrkt” och ”sannolikt”?</h3><p>Det är olika beviskrav. Styrkt betyder att något ska vara klarlagt. Sannolikt betyder att det ska vara mer troligt än inte. Om fel beviskrav har använts kan det i sig vara ett skäl att överklaga.</p></div>
+        <div><h3>Barnets bästa nämns inte i mitt beslut.</h3><p>Om barn berörs ska deras bästa särskilt beaktas, och det ska framgå av beslutet. Verktyget flaggar när barn nämns men barnets bästa inte gör det. Lyft det i överklagandet.</p></div>
+        <div><h3>Kan verktyget skriva mitt överklagande?</h3><p>Nej, men det ger dig strukturen: en numrerad lista över varje brist, trovärdighetsfråga och slutsats som ska bemötas. Den kan du använda själv, eller skicka till mig för en kostnadsfri bedömning.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><span class="logo-word">Vidare.</span><p style="margin-top:14px;max-width:26em">Vägledning i migrations-, visum- och medborgarskapsärenden, av en tidigare beslutsfattare.</p></div>
+      <div><h4>Verktyg</h4><a href="/verktyg/beslutsrontgen/">Beslutsröntgen</a><a href="/verktyg/frist/">Fristkollen</a><a href="/verktyg/vantetid/">Väntat för länge?</a><a href="/verktyg/visumavslag/">Visumavslag förklarat</a></div>
+      <div><h4>Vidare</h4><a href="/">Startsida</a><a href="/#avgifter">Avgifter</a><a href="/ansok/">Ansök om bedömning</a><a href="/integritet.html">Integritetspolicy</a></div>
+    </div>
+    <p class="legal">Verktygen ger vägledning och ersätter inte en bedömning av ditt enskilda ärende. Kontrollera alltid uppgifterna i ditt beslut. Inga uppgifter du fyller i här sparas eller skickas någonstans; allt räknas ut i din webbläsare. Vidare har ingen koppling till Migrationsverket, utlandsmyndigheterna eller domstolarna. © 2026 Vidare.</p>
+  </div>
+</footer>
+<script src="/verktyg/verktyg.js"></script>
+<script src="/verktyg/beslutsrontgen/rontgen.js"></script>
+</body>
+</html>
