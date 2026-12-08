@@ -10,20 +10,16 @@
 <body>
 <header class="site-header">
   <div class="wrap nav">
-    <a href="/" class="logo" aria-label="Vidare – startsida">
-      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="#12262B" stroke-width="1.4"/><path d="M11 13 L20 28 L29 13" fill="none" stroke="#12262B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28 L33 28" stroke="#A9814A" stroke-width="2" stroke-linecap="round"/></svg>
-      <span><span class="logo-word">Vidare</span><span class="logo-sub">Migrationsvägledning</span></span>
-    </a>
-    <a href="/" class="btn btn-ghost">← Tillbaka</a>
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+    <a href="/" class="btn btn-ghost">← Till startsidan</a>
   </div>
 </header>
 
 <main class="form-page">
   <div class="wrap form-shell">
     <aside class="form-aside">
-      <div class="eyebrow">Kostnadsfri bedömning</div>
-      <h2 style="font-size:2.1rem">Berätta om ditt ärende.</h2>
-      <p class="muted">Det tar ungefär tio minuter. Du binder dig inte till något.</p>
+      <h1>Ansökan om bedömning.</h1>
+      <p>Det tar ungefär tio minuter, och bedömningen är gratis. Du binder dig inte till något.</p>
       <ol class="progress" id="progress">
         <li class="active"><span class="dot">1</span>Ärendet</li>
         <li><span class="dot">2</span>Din situation</li>
@@ -34,11 +30,12 @@
     </aside>
 
     <div class="panel">
+      <div class="form-meta"><span>Vidare · Ansökan om bedömning</span><span id="stepno">Del 1 av 4</span></div>
       <form id="form" novalidate>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <!-- Steg 1 -->
-        <fieldset class="fstep active" data-step="1" style="border:0;padding:0;margin:0">
+        <fieldset class="fstep active" data-step="1">
           <h2>Vad gäller ditt ärende?</h2>
           <div class="field">
             <span class="label">Typ av ärende</span>
@@ -77,7 +74,7 @@
         </fieldset>
 
         <!-- Steg 2 -->
-        <fieldset class="fstep" data-step="2" style="border:0;padding:0;margin:0">
+        <fieldset class="fstep" data-step="2">
           <h2>Berätta med egna ord.</h2>
           <div class="field">
             <label for="description">Vad har hänt, och vad oroar dig?</label>
@@ -97,7 +94,7 @@
         </fieldset>
 
         <!-- Steg 3 -->
-        <fieldset class="fstep" data-step="3" style="border:0;padding:0;margin:0">
+        <fieldset class="fstep" data-step="3">
           <h2>Din ekonomi.</h2>
           <p class="muted">Jag frågar för att kunna sätta ett rimligt pris – eller erbjuda hjälpen gratis. Du behöver inte visa underlag nu.</p>
           <div class="field">
@@ -122,7 +119,7 @@
         </fieldset>
 
         <!-- Steg 4 -->
-        <fieldset class="fstep" data-step="4" style="border:0;padding:0;margin:0">
+        <fieldset class="fstep" data-step="4">
           <h2>Hur når jag dig?</h2>
           <div class="row">
             <div class="field"><label for="name">Namn</label><input id="name" name="name" type="text" autocomplete="name" required></div>
@@ -148,11 +145,10 @@
       </form>
 
       <div class="done-box" id="done" hidden>
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3F6B5C" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
         <h2>Tack. Din ansökan har kommit fram.</h2>
         <p class="muted">Ditt referensnummer är</p>
         <div class="ref" id="ref"></div>
-        <p class="lead" style="margin:0 auto">Jag läser den personligen och återkommer inom tre arbetsdagar – snabbare om du har en frist som närmar sig.</p>
+        <p>Jag läser den personligen och återkommer inom tre arbetsdagar – snabbare om du har en frist som närmar sig.</p>
         <p class="muted" style="margin-top:1.5rem;font-size:.9rem">Har du en frist? Vänta inte på mig. Ett kort överklagande kan lämnas i tid och kompletteras senare.</p>
       </div>
     </div>

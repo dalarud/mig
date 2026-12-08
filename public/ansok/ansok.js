@@ -36,6 +36,7 @@ function show(i) {
   back.style.visibility = i === 0 ? 'hidden' : 'visible';
   next.innerHTML = i === steps.length - 1 ? 'Skicka ansökan <span class="arrow">→</span>' : 'Fortsätt <span class="arrow">→</span>';
   cur = i;
+  document.getElementById('stepno').textContent = `Del ${i + 1} av ${steps.length}`;
   const first = steps[i].querySelector('input:not([type=hidden]), textarea, select');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (first && i > 0) setTimeout(() => first.focus({ preventScroll: true }), 300);
@@ -54,7 +55,7 @@ next.addEventListener('click', async () => {
     const r = await fetch('/api/ansokan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'Något gick fel');
-    form.hidden = true;
+    form.hidden = true; document.getElementById('stepno').textContent = 'Inskickad';
     document.getElementById('done').hidden = false;
     document.getElementById('ref').textContent = j.ref;
     prog.forEach(p => { p.classList.remove('active'); p.classList.add('done'); });
