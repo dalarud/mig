@@ -35,6 +35,12 @@ npm run demo   # valfritt: bygger en fristående demoversion i dist-demo/
 
 Sökande kan ladda upp PDF, JPG, PNG, HEIC och Word (.docx), högst 10 MB per fil, 15 filer och 40 MB per ärende. Servern kontrollerar filens innehåll, inte bara filändelsen. Uppladdning kräver en nyckel som gäller i två timmar efter ansökan, eller 14 dagar när du skapar en kompletteringslänk på baksidan. Raderas ärendet raderas dokumenten.
 
+## Skarp drift
+
+Se **[DRIFT.md](DRIFT.md)**: gratis drift i EU med Oracle Cloud, DuckDNS, automatisk HTTPS (Caddy), e-post via Brevo och dagliga säkerhetskopior. Installationen görs med `sudo bash deploy/installera.sh`.
+
+E-post slås på med miljövariablerna `BREVO_API_KEY`, `MAIL_FROM` och `NOTIFY_TO`. Då får den sökande ett kvitto, du får en avisering utan personuppgifter, och besked kan skickas direkt från baksidan.
+
 ## Innan skarp drift
 
 Ärendena innehåller känsliga personuppgifter. Kör servern bakom HTTPS på en EU-host med krypterad disk och säkerhetskopior, och helst med tvåfaktorsinloggning framför `/admin`. Se KONCEPT.md, avsnitt 8.

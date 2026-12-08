@@ -22,6 +22,72 @@ const DB_FILE = path.join(DATA_DIR, 'arenden.json');
 const FILE_DIR = path.join(DATA_DIR, 'filer');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_HOURS = 8;
+const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // sätts när servern ligger bakom Caddy
+const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+
+// ---------- E-post (Brevo, valfritt) ----------
+const MAIL = {
+  key: process.env.BREVO_API_KEY || '',
+  url: process.env.MAIL_API_URL || 'https://api.brevo.com/v3/smtp/email',
+  from: process.env.MAIL_FROM || '',
+  fromName: process.env.MAIL_FROM_NAME || 'Vidare',
+  notify: process.env.NOTIFY_TO || '',
+};
+const mailOn = () => !!(MAIL.key && MAIL.from);
+async function mail(to, subject, text) {
+  if (!mailOn() || !to) return false;
+  try {
+    const r = await fetch(MAIL.url, {
+      method: 'POST',
+      headers: { 'api-key': MAIL.key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: MAIL.fromName, email: MAIL.from }, to: [{ email: to }], replyTo: { email: MAIL.from }, subject, textContent: text }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) { console.error('E-post misslyckades:', r.status, (await r.text()).slice(0, 300)); return false; }
+    return true;
+  } catch (e) { console.error('E-post misslyckades:', e.message); return false; }
+}
+// Aviseringar till dig innehåller aldrig namn eller ärendets innehåll, bara referens och läge.
+const TYPNAMN = { 'avslag-ut': 'Uppehållstillstånd', overklagande: 'Överklagande', visum: 'Visum', medborgarskap: 'Medborgarskap', arbetstillstand: 'Arbetstillstånd', familj: 'Familj', studier: 'Studier', forlangning: 'Förlängning', annat: 'Annat' };
+const pending = new Map(); // ref -> timer
+function notifyOwner(ref, delayMs, kind) {
+  if (!mailOn() || !MAIL.notify) return;
+  clearTimeout(pending.get(ref));
+  pending.set(ref, setTimeout(() => {
+    pending.delete(ref);
+    const c = db.cases.find(x => x.ref === ref); if (!c) return;
+    const n = (c.files || []).length;
+    let frist = '';
+    if (c.case.deadline) {
+      const d = Math.round((new Date(c.case.deadline + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+      frist = d < 0 ? '\nFristen har passerat.' : `\nFrist: ${c.case.deadline} (${d} dagar kvar).`;
+    }
+    const subject = kind === 'ny' ? `Ny ansökan ${ref}${c.case.deadline ? ' · frist ' + c.case.deadline : ''}` : `Nya dokument i ${ref}`;
+    const text = (kind === 'ny' ? `En ny ansökan har kommit in.\n\nReferens: ${ref}\nTyp: ${TYPNAMN[c.case.type] || c.case.type}${frist}\nDokument: ${n}` : `Det har kommit in nya dokument i ${ref}. Ärendet har nu ${n} dokument.`)
+      + `\n\nÖppna baksidan: ${SITE_URL || ''}/admin/\n\n(Av hänsyn till de sökandes integritet innehåller det här mejlet inga personuppgifter.)`;
+    mail(MAIL.notify, subject, text);
+  }, delayMs));
+}
+function receipt(c) {
+  return mail(c.applicant.email, `Din ansökan har kommit fram (${c.ref})`,
+`Hej,
+
+Tack för din ansökan till Vidare. Den har kommit fram och ditt referensnummer är ${c.ref}.
+
+Så här går det vidare:
+1. Jag läser allt personligen inom tre arbetsdagar, snabbare om fristen är nära.
+2. Du får ett skriftligt besked om hur jag kan hjälpa och vad det kostar, eller att det är gratis. Kan jag inte hjälpa får du veta vart du kan vända dig.
+3. Du bestämmer om du vill gå vidare. Inget händer utan att du säger ja.
+
+Har du en frist, vänta inte på mig. Ett kort överklagande kan lämnas in i tid och kompletteras senare.
+
+Skicka inte dokument som svar på det här mejlet. Behöver jag fler handlingar får du en säker länk.
+
+Har du inte skickat någon ansökan kan du bortse från det här mejlet.
+
+Vänliga hälsningar
+Vidare – migrationsvägledning${SITE_URL ? '\n' + SITE_URL : ''}`);
+}
 
 if (!ADMIN_PASSWORD) {
   console.warn('\n  ⚠  ADMIN_PASSWORD saknas – baksidan är låst tills du sätter den.\n');
@@ -65,7 +131,8 @@ function safeEqual(a, b) {
   const hb = crypto.createHash('sha256').update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 }
-const loginAttempts = new Map(); // ip -> {n, until}
+const loginAttempts = new Map();
+const appHits = new Map(); // ip -> tidpunkter för ansökningar (spärr mot missbruk) // ip -> {n, until}
 
 // ---------- Hjälpfunktioner ----------
 const SEC_HEADERS = {
@@ -155,6 +222,10 @@ async function api(req, res, url) {
 
   // Publik: ny ansökan
   if (route === 'POST /api/ansokan') {
+    const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
+    const now0 = Date.now(), hits = (appHits.get(ip) || []).filter(t => t > now0 - 3600_000);
+    if (hits.length >= 5) return send(res, 429, { error: 'Du har skickat flera ansökningar på kort tid. Vänta en stund och försök igen.' });
+    hits.push(now0); appHits.set(ip, hits);
     let b; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
     if (b.website) return send(res, 200, { ok: true, ref: 'V-0000-000000' }); // honungsfälla mot spam
     const name = str(b.name, 120), email = str(b.email, 200), description = str(b.description, 8000);
@@ -185,6 +256,10 @@ async function api(req, res, url) {
     };
     const upload = grant(c, UPLOAD_HOURS);
     db.cases.push(c); save();
+    if (mailOn()) {
+      receipt(c).then(ok => { if (ok) { c.log.push({ at: new Date().toISOString(), text: 'Kvitto skickat med e-post' }); save(); } });
+      notifyOwner(c.ref, (Number(process.env.NOTIFY_DELAY) || 90) * 1000, 'ny'); // väntar in dokumenten som laddas upp direkt efter
+    }
     return send(res, 201, { ok: true, ref: c.ref, upload });
   }
 
@@ -216,12 +291,13 @@ async function api(req, res, url) {
     c.files.push(f);
     c.log.push({ at: f.at, text: `Dokument uppladdat: ${f.kind} (${f.name})` });
     c.updatedAt = f.at; save();
+    if (!pending.has(c.ref)) notifyOwner(c.ref, (Number(process.env.NOTIFY_DELAY) || 180) * 1000, 'dok');
     return send(res, 201, publicFile(f));
   }
 
   // Inloggning
   if (route === 'POST /api/login') {
-    const ip = req.socket.remoteAddress;
+    const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
     const a = loginAttempts.get(ip) || { n: 0, until: 0 };
     if (a.until > Date.now()) return send(res, 429, { error: 'För många försök. Vänta en stund.' });
     let b; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
@@ -244,7 +320,7 @@ async function api(req, res, url) {
   // Allt nedan kräver inloggning
   if (!authed(req)) return send(res, 401, { error: 'Inte inloggad' });
 
-  if (route === 'GET /api/session') return send(res, 200, { ok: true });
+  if (route === 'GET /api/session') return send(res, 200, { ok: true, mail: mailOn() });
   if (route === 'GET /api/arenden') return send(res, 200, { cases: db.cases.map(view), settings: db.settings });
   if (route === 'PUT /api/installningar') {
     const b = await readBody(req).catch(() => ({}));
@@ -252,10 +328,21 @@ async function api(req, res, url) {
     save(); return send(res, 200, { settings: db.settings });
   }
 
-  const fm = url.pathname.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering)$/);
+  const fm = url.pathname.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering|mejla)$/);
   if (fm) {
     const c = db.cases.find(x => x.ref === fm[1]);
     if (!c) return send(res, 404, { error: 'Ärendet finns inte' });
+    if (fm[2] === 'mejla' && req.method === 'POST') {
+      if (!mailOn()) return send(res, 503, { error: 'E-post är inte inställd på servern.' });
+      let b; try { b = await readBody(req, 100_000); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
+      const subject = str(b.subject, 200), text = str(b.text, 20000);
+      if (!subject || !text) return send(res, 422, { error: 'Ämne och text behövs.' });
+      if (!await mail(c.applicant.email, subject, text)) return send(res, 502, { error: 'E-posttjänsten svarade inte. Försök igen eller kopiera texten.' });
+      const at = new Date().toISOString();
+      c.mail = c.mail || []; c.mail.push({ at, subject, text });
+      c.log.push({ at, text: `E-post skickad: ${subject}` }); c.updatedAt = at; save();
+      return send(res, 200, view(c));
+    }
     if (fm[2] === 'komplettering' && req.method === 'POST') {
       const key = grant(c, KOMPL_DAYS * 24);
       c.log.push({ at: new Date().toISOString(), text: `Kompletteringslänk skapad (gäller ${KOMPL_DAYS} dagar)` });
@@ -321,4 +408,7 @@ http.createServer(async (req, res) => {
   } catch (e) {
     console.error(e); send(res, 500, { error: 'Serverfel' });
   }
-}).listen(PORT, () => console.log(`Vidare kör på http://localhost:${PORT}  –  baksida: /admin/`));
+}).listen(PORT, process.env.HOST || '0.0.0.0', () => {
+  console.log(`Vidare kör på port ${PORT}  –  baksida: /admin/`);
+  console.log(mailOn() ? `E-post är på (avisering till ${MAIL.notify ? 'angiven adress' : 'ingen – NOTIFY_TO saknas'})` : 'E-post är av (BREVO_API_KEY och MAIL_FROM saknas)');
+});

@@ -31,7 +31,7 @@ $('#login-form').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); showLogin(); });
 
 async function start() {
-  try { await api('/api/session'); } catch { return showLogin(); }
+  try { const j = await api('/api/session'); state.mail = !!j.mail; } catch { return showLogin(); }
   $('#login').hidden = true; $('#app').hidden = false;
   await reload();
 }
@@ -296,8 +296,8 @@ function renderOffer(c, dr, lvl) {
     <div class="actions">
       <button class="btn btn-ghost small" id="regen">Skapa om text</button>
       <button class="btn btn-ghost small" id="copy">Kopiera text</button>
-      <a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>
-      <button class="btn btn-primary small" id="save-offer">Spara & markera som skickat</button>
+      ${state.mail ? '<button class="btn btn-primary small" id="send-offer">Skicka med e-post och markera som skickat</button>' : '<a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>'}
+      <button class="btn ${state.mail ? 'btn-ghost' : 'btn-primary'} small" id="save-offer">${state.mail ? 'Bara markera som skickat' : 'Spara & markera som skickat'}</button>
     </div></div>`;
 }
 
@@ -306,7 +306,7 @@ function renderReferral(c, s) {
   return `<div class="d-sec"><h3>${s.sparr.utfall === 'avbojd' ? 'Avböja' : 'Hänvisa'}</h3>
     <textarea id="msg" class="offer-text">${esc(text)}</textarea>
     <div class="actions"><button class="btn btn-ghost small" id="copy">Kopiera text</button>
-    <a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>
+    ${state.mail ? '<button class="btn btn-ghost small" id="send-ref">Skicka med e-post</button>' : '<a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>'}
     <button class="btn btn-primary small" id="close-as" data-st="${s.sparr.utfall}">Markera som ${s.sparr.utfall === 'avbojd' ? 'avböjd' : 'hänvisad'}</button></div></div>`;
 }
 
@@ -408,6 +408,18 @@ function bindDetail(c) {
     const total = dr.tjanster.reduce((s, id) => s + V.pris(id, lvl.id), 0);
     patch({ assessment: assessmentPayload(c), offer: { tjanster: dr.tjanster, levelId: lvl.id, total, standardTotal: std, meddelande: dr.meddelande }, status: 'erbjudande' }, 'Erbjudande sparat');
   });
+  const sendMail = async (btn, subject, text, after) => {
+    btn.disabled = true; const l = btn.textContent; btn.textContent = 'Skickar …';
+    try {
+      const upd = await api(`/api/arenden/${c.ref}/mejla`, { method: 'POST', body: { subject, text } });
+      Object.assign(c, upd); toast('E-post skickad'); if (after) await after(); else render();
+    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = l; }
+  };
+  $('#send-offer')?.addEventListener('click', e => {
+    if (!dr.tjanster.length) return toast('Välj minst en tjänst');
+    sendMail(e.target, `Besked om ditt ärende (${c.ref})`, $('#msg').value, () => $('#save-offer').click());
+  });
+  $('#send-ref')?.addEventListener('click', e => sendMail(e.target, `Besked om ditt ärende (${c.ref})`, $('#msg').value));
   $('#close-as')?.addEventListener('click', e => patch({ assessment: assessmentPayload(c), status: e.target.dataset.st }, 'Ärendet stängt'));
   $('#add-note').addEventListener('click', () => { const t = $('#note').value.trim(); if (t) patch({ note: t }, 'Anteckning sparad'); });
   $('#export').addEventListener('click', () => {
@@ -431,8 +443,9 @@ function bindDetail(c) {
     const link = new URL(`../ansok/komplettera/index.html#${c.ref}.${j.key}`, location.href).href;
     $('#kompl-out').innerHTML = `<div class="field" style="margin-top:12px"><label for="kompl-msg">Meddelande att skicka</label>
       <textarea id="kompl-msg" class="offer-text" style="min-height:220px">${esc(komplText(c, link, j.until))}</textarea></div>
-      <div class="actions"><button class="btn btn-ghost small" id="kompl-copy">Kopiera meddelandet</button><a class="btn btn-ghost small" href="${esc(link)}" target="_blank" rel="noopener">Öppna länken</a></div>
+      <div class="actions">${state.mail ? '<button class="btn btn-primary small" id="kompl-send">Skicka med e-post</button>' : ''}<button class="btn btn-ghost small" id="kompl-copy">Kopiera meddelandet</button><a class="btn btn-ghost small" href="${esc(link)}" target="_blank" rel="noopener">Öppna länken</a></div>
       <p class="muted" style="font-size:.8rem">Länken visas bara nu. Skapar du en ny slutar den här att gälla.</p>`;
+    $('#kompl-send')?.addEventListener('click', e => sendMail(e.target, `Dokument till ditt ärende (${c.ref})`, $('#kompl-msg').value));
     $('#kompl-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('#kompl-msg').value); toast('Kopierat'); } catch { toast('Markera texten och kopiera'); }
     });
