@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fristkollen – sista dag att överklaga ett migrationsbeslut | Vidare</title>
+<meta name="description" content="Räkna ut sista dagen att överklaga ett beslut från Migrationsverket, en ambassad eller migrationsdomstolen. Tar hänsyn till hur du fick beslutet och till helgdagar. Gratis, och inga uppgifter sparas.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+    <nav class="nav-links" id="nav">
+      <a href="/verktyg/frist/">Fristkollen</a>
+      <a href="/verktyg/vantetid/">Väntetid</a>
+      <a href="/verktyg/visumavslag/">Visumavslag</a>
+      <a href="/#avgifter">Avgifter</a>
+      <a href="/ansok/" class="btn btn-primary">Ansök om bedömning</a>
+    </nav>
+    <button class="menu-btn" aria-label="Meny" aria-controls="nav" aria-expanded="false">Meny</button>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">Vidare</a> / <a href="/verktyg/">Verktyg</a> / Fristkollen</div>
+    <div class="tool-head">
+      <h1>När måste överklagandet vara inne?</h1>
+      <p>Fristen är oftast tre veckor, men den räknas från när du <b>fick del av</b> beslutet, och den kan flyttas av helgdagar. Ange hur och när du fick beslutet.</p>
+    </div>
+    <div class="tool">
+      <form class="inputs" id="f">
+        <div class="field">
+          <span class="label">Vem fattade beslutet?</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="vem" value="Migrationsverket" checked><span>Migrationsverket</span></label>
+            <label class="choice"><input type="radio" name="vem" value="Ambassad / generalkonsulat"><span>Ambassad</span></label>
+            <label class="choice"><input type="radio" name="vem" value="Migrationsdomstol"><span>Migrations&shy;domstol</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Hur fick du beslutet?</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="hur" value="direkt" checked><span>Jag fick det direkt<small>Överlämnat, hämtat eller via mitt ombud</small></span></label>
+            <label class="choice"><input type="radio" name="hur" value="kvitto"><span>Jag kvitterade beslutet<small>På papper eller digitalt. Fristen räknas från dagen du kvitterade.</small></span></label>
+            <label class="choice"><input type="radio" name="hur" value="forenklad"><span>Med post, ”förenklad delgivning”<small>Ett kontrollbrev kom dagen efter. Du anses ha fått beslutet två veckor efter att det skickades.</small></span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="datum" id="datum-l">Dag du fick beslutet</label>
+          <input type="date" id="datum" name="datum">
+        </div>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <div class="paper" id="out"><p class="empty-state">Fyll i datumet så visas din sista dag här, med en kalender över fristen.</p></div>
+        <div class="actions" id="acts" hidden>
+          <button class="btn btn-ghost" id="ics" type="button">Lägg in påminnelse i kalendern</button>
+          <a class="btn btn-primary" id="cta" href="/ansok/">Få hjälp att överklaga, bedömningen är gratis</a>
+        </div>
+        <p class="fine">Överklagandet ska ha <b>kommit in</b> till den myndighet eller domstol som fattade beslutet senast den dagen. Det räcker inte att det är postat. Kontrollera alltid överklagandehänvisningen i ditt beslut; vissa beslut har andra frister.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="tool-faq">
+    <div class="wrap">
+      <div class="cols">
+        <div><h3>Varför spelar det roll hur jag fick beslutet?</h3><p>Fristen börjar inte på datumet som står i beslutet, utan när du fick del av det. Vid förenklad delgivning skickas beslutet först och ett kontrollmeddelande dagen efter. Då anses du ha fått beslutet två veckor efter att det skickades, även om du läste det tidigare.</p></div>
+        <div><h3>Vad händer om sista dagen är en helgdag?</h3><p>Om fristen går ut på en lördag, söndag, helgdag, midsommarafton, julafton eller nyårsafton räcker det att överklagandet kommer in nästa vardag. Fristkollen gör den justeringen åt dig.</p></div>
+        <div><h3>Jag hinner inte skriva ett fullständigt överklagande.</h3><p>Skicka in ett kort överklagande i tid: vilket beslut det gäller, att du överklagar och att du vill komplettera. Skälen och bevisningen kan du lämna senare.</p></div>
+        <div><h3>Fristen har redan gått ut.</h3><p>Ett överklagande som kommer in för sent avvisas oftast. Det kan ändå finnas andra vägar, till exempel en ny ansökan eller att begära omprövning. Beskriv läget i en ansökan om bedömning så tittar jag på det.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><span class="logo-word">Vidare.</span><p style="margin-top:14px;max-width:26em">Vägledning i migrations-, visum- och medborgarskapsärenden, av en tidigare beslutsfattare.</p></div>
+      <div><h4>Verktyg</h4><a href="/verktyg/frist/">Fristkollen</a><a href="/verktyg/vantetid/">Väntat för länge?</a><a href="/verktyg/visumavslag/">Visumavslag förklarat</a></div>
+      <div><h4>Vidare</h4><a href="/">Startsida</a><a href="/#avgifter">Avgifter</a><a href="/ansok/">Ansök om bedömning</a><a href="/integritet.html">Integritetspolicy</a></div>
+    </div>
+    <p class="legal">Verktygen ger vägledning och ersätter inte en bedömning av ditt enskilda ärende. Kontrollera alltid uppgifterna i ditt beslut. Inga uppgifter du fyller i här sparas eller skickas någonstans; allt räknas ut i din webbläsare. Vidare har ingen koppling till Migrationsverket, utlandsmyndigheterna eller domstolarna. © 2026 Vidare.</p>
+  </div>
+</footer>
+<script src="/verktyg/verktyg.js"></script>
+<script src="/verktyg/frist/frist.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 'use strict';
-const { INKOMSTBAND } = window.VIDARE;
+const { INKOMSTBAND, FAKTORER } = window.VIDARE;
 const form = document.getElementById('form');
 const steps = [...form.querySelectorAll('.fstep')];
 const prog = [...document.querySelectorAll('#progress li')];
@@ -10,6 +10,9 @@ let cur = 0;
 document.getElementById('income-bands').innerHTML = INKOMSTBAND.filter(b => b.id !== 'E').map(b =>
   `<label class="choice"><input type="radio" name="incomeBand" value="${b.id}"><span>${b.namn}<small>${b.text}</small></span></label>`
 ).join('') + `<label class="choice"><input type="radio" name="incomeBand" value=""><span>Vill inte svara nu<small>Vi tar det i bedömningen</small></span></label>`;
+
+document.getElementById('factors').innerHTML = FAKTORER.map(f =>
+  `<label class="check"><input type="checkbox" name="factors" value="${f.id}"><span>${f.namn}</span></label>`).join('');
 
 const val = n => { const el = form.elements[n]; return el ? (el.value ?? '') : ''; };
 
@@ -50,6 +53,7 @@ next.addEventListener('click', async () => {
   const fd = new FormData(form);
   const body = Object.fromEntries(fd.entries());
   body.requestFree = form.requestFree.checked;
+  body.factors = [...form.querySelectorAll('input[name=factors]:checked')].map(i => i.value);
   body.consent = form.consent.checked;
   try {
     const r = await fetch('/api/ansokan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -93,3 +97,17 @@ form.addEventListener('change', e => {
     const e2 = form.querySelector('input[name=incomeBand][value=""]'); if (e2) e2.checked = true;
   }
 });
+
+// Förifyllning från verktygen, t.ex. /ansok/?typ=visum&skede=beslut&frist=2026-12-28&delgiven=2026-12-07&kalla=fristkollen
+{
+  const q = new URLSearchParams(location.search);
+  const pick = (name, v) => { const el = form.querySelector(`input[name=${name}][value="${CSS.escape(v)}"]`); if (el) el.checked = true; };
+  if (q.get('typ')) pick('type', q.get('typ'));
+  if (q.get('skede')) pick('stage', q.get('skede'));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('frist') || '')) form.deadline.value = q.get('frist');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('delgiven') || '')) form.servedDate.value = q.get('delgiven');
+  if (q.get('myndighet')) { const o = [...form.authority.options].find(o => o.text === q.get('myndighet')); if (o) form.authority.value = o.value || o.text; }
+  if (q.get('text')) form.description.value = q.get('text').slice(0, 2000);
+  document.getElementById('source').value = (q.get('kalla') || '').slice(0, 40);
+  if (q.toString()) checkDeadline();
+}

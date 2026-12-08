@@ -3,14 +3,16 @@
 // nivåer och kriterier här så slår det igenom överallt.
 'use strict';
 (function (root) {
+  // Priser för en mindre sidoverksamhet. Slutpriser för privatpersoner
+  // (verksamheten antas vara momsbefriad under 120 000 kr/år – se KONCEPT.md).
   const TJANSTER = [
     { id: 'bedomning', namn: 'Första bedömning', kort: 'Jag läser din ansökan och svarar om, hur och till vilket pris jag kan hjälpa.', pris: 0, alltidGratis: true, tid: '≈ 30 min' },
-    { id: 'samtal', namn: 'Vägledningssamtal', kort: '60 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 1200, tid: '60 min' },
-    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 2400, tid: '≈ 2 h' },
-    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 2900, tid: '≈ 2–3 h' },
-    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 4500, tid: '≈ 4 h' },
-    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande – med bevisning och argument i rätt ordning.', pris: 6900, tid: '≈ 6–7 h' },
-    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 14 timmar.', pris: 14500, tid: '≤ 14 h' },
+    { id: 'samtal', namn: 'Vägledningssamtal', kort: '45 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 500, tid: '45 min' },
+    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 900, tid: '≈ 1,5 h' },
+    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 1200, tid: '≈ 2,5 h' },
+    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 1800, tid: '≈ 4 h' },
+    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande med bevisning och argument i rätt ordning.', pris: 2900, tid: '≈ 6 h' },
+    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 12 timmar.', pris: 5900, tid: '≤ 12 h' },
   ];
 
   // Prisnivåer – andel av standardpris.
@@ -30,6 +32,33 @@
     { id: 'D', namn: 'Över 20 000 kr', text: 'God marginal' },
     { id: 'E', namn: 'Arbetsgivare/företag betalar', text: 'Ett företag eller en organisation står för kostnaden' },
   ];
+
+  // Omständigheter som påverkar betalningsförmågan utöver inkomsten.
+  // steg < 0 sänker bandet (mer stöd), steg > 0 höjer det.
+  const FAKTORER = [
+    { id: 'barn', namn: 'Försörjer barn eller andra anhöriga', steg: -1 },
+    { id: 'skulder', namn: 'Skulder hos Kronofogden eller betydande skulder', steg: -1 },
+    { id: 'utland', namn: 'Bor och betalar från ett land med betydligt lägre lönenivå', steg: -1 },
+    { id: 'kris', namn: 'Akut ekonomisk påfrestning (sjukdom, arbetslöshet, separation)', steg: -1 },
+    { id: 'ingenratt', namn: 'Saknar rätt att arbeta i Sverige just nu', steg: -1 },
+    { id: 'sponsor', namn: 'En anhörig med god ekonomi betalar', steg: 1 },
+    { id: 'buffert', namn: 'Har sparade medel som täcker kostnaden', steg: 1 },
+  ];
+  const BANDORDNING = ['A', 'B', 'C', 'D'];
+  /** Föreslår band utifrån självskattad marginal + omständigheter. */
+  function foreslaBand(inkomstband, faktorer = [], betalare = '') {
+    if (betalare === 'arbetsgivare') return { band: 'E', motivering: ['En arbetsgivare betalar.'] };
+    const start = BANDORDNING.includes(inkomstband) ? inkomstband : 'C';
+    let i = BANDORDNING.indexOf(start);
+    const mot = [inkomstband ? `Marginal per vuxen: band ${start}.` : 'Marginal ej angiven, utgår från C.'];
+    const minus = FAKTORER.filter(f => faktorer.includes(f.id) && f.steg < 0);
+    const plus = FAKTORER.filter(f => faktorer.includes(f.id) && f.steg > 0);
+    // Högst två steg nedåt och ett uppåt – omständigheter ska nyansera, inte ta över.
+    i = Math.max(0, Math.min(3, i - Math.min(2, minus.length) + Math.min(1, plus.length)));
+    minus.forEach(f => mot.push('− ' + f.namn));
+    plus.forEach(f => mot.push('+ ' + f.namn));
+    return { band: BANDORDNING[i], motivering: mot };
+  }
 
   // Behovsbedömning: sex kriterier, 0–3 poäng vardera (max 18).
   const KRITERIER = [
@@ -106,5 +135,5 @@
 
   const kr = v => new Intl.NumberFormat('sv-SE').format(v) + ' kr';
 
-  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva };
+  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, FAKTORER, foreslaBand, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -219,6 +219,144 @@ footer a { display: block; text-decoration: none; color: #E4E5E8; margin-bottom:
 footer a:hover { color: #fff; text-decoration: underline; }
 .legal { border-top: 1px solid #33363D; margin-top: 48px; padding-top: 22px; font-size: .82rem; line-height: 1.6; max-width: 80em; }
 
+
+/* Prislista med prisintervall */
+.pricelist thead th { font: 500 .78rem var(--mono); color: var(--muted); padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.pricelist tr:first-child td, .pricelist tr:first-child th { border-top: 0; }
+.pricelist th .t { display: block; font: .75rem var(--mono); color: var(--muted); font-weight: 400; margin-top: 3px; }
+.pricelist .rng-h { display: flex; justify-content: space-between; gap: 10px; }
+.pricelist .rng { width: 26%; vertical-align: middle; }
+.range { display: block; height: 2px; background: var(--ink); position: relative; }
+.range::before, .range::after { content: ''; position: absolute; top: -5px; width: 2px; height: 12px; background: var(--ink); }
+.range::before { left: 0; background: var(--pen); }
+.range::after { right: 0; }
+.zero { font: .75rem var(--mono); color: var(--pen); }
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 48px; padding-top: 24px; border-top: 1.5px solid var(--ink); }
+.promises p { margin: 0; color: var(--ink-2); }
+.promises b { display: block; font: 400 1.45rem/1.12 var(--serif); color: var(--ink); margin-bottom: 8px; }
+
+/* Verktyg på startsidan */
+.tools-band { background: var(--desk); color: #fff; }
+.tools-band .sec-head { border-color: #fff; }
+.tools-band .sec-head p { color: #C9CCD2; }
+.tool-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.tool-card { text-decoration: none; display: flex; flex-direction: column; gap: 12px; }
+.tool-card h3 { font-size: 2rem; margin-top: 8px; }
+.tool-card p { color: #C9CCD2; margin: 0; }
+.tool-card .go { color: #FF8A73; font-weight: 600; margin-top: auto; padding-top: 6px; }
+.tool-card:hover .go { text-decoration: underline; }
+.slip { background: var(--paper); color: var(--ink); padding: 22px 22px 18px; min-height: 168px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; transition: transform .2s; }
+.tool-card:nth-child(1) .slip { transform: rotate(-1deg); } .tool-card:nth-child(3) .slip { transform: rotate(.8deg); }
+.tool-card:hover .slip { transform: rotate(0) translateY(-3px); }
+.slip .mono { color: var(--muted); }
+.slip .big { font: 400 3rem/1 var(--serif); letter-spacing: -.02em; }
+.boxes { display: grid; grid-template-columns: repeat(5, 22px); gap: 8px; padding: 6px 0; }
+.boxes i { width: 22px; height: 22px; border: 1.5px solid var(--ink); position: relative; }
+.boxes i.x::before, .boxes i.x::after { content: ''; position: absolute; left: -3px; right: -3px; top: 9px; height: 2px; background: var(--pen); transform: rotate(45deg); }
+.boxes i.x::after { transform: rotate(-45deg); }
+
+/* Verktygssidor */
+.tool-head { padding: 48px 0 36px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; border-bottom: 1.5px solid var(--ink); }
+.tool-head h1 { font-size: clamp(2.8rem, 5.6vw, 5rem); }
+.tool-head p { font-size: 1.1rem; margin: 0; }
+.crumbs { font: .8rem var(--mono); color: var(--muted); padding-top: 22px; }
+.crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--pen); }
+.tool { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 40px 0 72px; align-items: start; }
+.tool .inputs { position: sticky; top: 96px; }
+.tool .inputs .field:last-child { margin-bottom: 0; }
+.tool .inputs .choices { grid-template-columns: minmax(0, 1fr); }
+.tool .inputs .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.result { background: var(--desk); color: #fff; padding: 36px; }
+.result .paper { background: var(--paper); color: var(--ink); padding: 32px; }
+.result .k { font: .78rem var(--mono); color: var(--muted); display: block; margin-bottom: 8px; }
+.result .answer { font: 400 clamp(2.4rem, 4.6vw, 3.9rem)/1 var(--serif); letter-spacing: -.02em; margin: 0 0 10px; }
+.result .answer.pen { color: var(--pen); }
+.result .sub { font-size: 1.05rem; color: var(--ink-2); margin: 0; }
+.result .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.result .btn { padding: .8rem 1.1rem; font-size: .95rem; }
+.result .btn-ghost { color: #fff; border-color: #fff; }
+.result .btn-ghost:hover { background: #fff; color: var(--ink); }
+.result .btn-primary { background: var(--pen); border-color: var(--pen); }
+.result .btn-primary:hover { background: #fff; color: var(--ink); border-color: #fff; }
+.result .fine { color: #AEB2B9; font-size: .88rem; margin: 18px 0 0; }
+.result .fine a { color: #fff; }
+.empty-state { color: var(--muted); font-size: 1.05rem; }
+
+/* Kalenderremsa (Fristkollen) */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 26px 0 6px; }
+.cal .wd { font: .7rem var(--mono); color: var(--muted); text-align: center; padding-bottom: 2px; }
+.cal .c { aspect-ratio: 1 / .82; border: 1px solid var(--line); font: .8rem var(--mono); padding: 4px 5px; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+.cal .c small { max-width: 100%; }
+.cal .c.out { border-color: transparent; color: #C9C7C1; }
+.cal .c.run { background: #F1F0EC; }
+.cal .c.off { background: repeating-linear-gradient(-45deg, #F1F0EC 0 4px, #E4E2DC 4px 8px); color: var(--muted); }
+.cal .c.start { background: var(--ink); color: #fff; }
+.cal .c.end { background: var(--mark); border-color: var(--ink); font-weight: 500; }
+.cal .c.end::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--pen); border-radius: 50%; }
+.cal .c.now { box-shadow: inset 0 -3px 0 var(--pen); }
+.cal .c small { font-size: .6rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--line); }
+
+/* Tidslinje (Väntetid) */
+.tl { position: relative; height: 92px; margin: 30px 0 8px; }
+.tl .track { position: absolute; left: 0; right: 0; top: 40px; height: 10px; background: #ECEAE5; }
+.tl .done { position: absolute; left: 0; top: 40px; height: 10px; background: var(--ink); }
+.tl .mk { position: absolute; top: 28px; width: 2px; height: 34px; background: var(--ink); }
+.tl .mk.pen { background: var(--pen); width: 3px; }
+.tl .lb { position: absolute; font-size: .78rem; line-height: 1.2; white-space: nowrap; }
+.tl .lb.top { top: 0; transform: translateX(-50%); }
+.tl .lb.bot { top: 66px; transform: translateX(-50%); }
+.tl .lb b { display: block; font-weight: 600; }
+.tl.tall { height: 128px; }
+.tl .lb.low { top: 98px; transform: translateX(-50%); }
+.tl .lb.l { transform: none; } .tl .lb.r { transform: translateX(-100%); text-align: right; }
+.letter { font-family: 'Times New Roman', Times, serif; font-size: 1rem; line-height: 1.55; white-space: pre-wrap; background: #fff; border: 1px solid var(--line); padding: 26px; margin-top: 22px; color: var(--ink); max-height: 520px; overflow: auto; }
+.letter.locked { opacity: .45; }
+
+/* Visumavslag */
+.form-sheet { background: var(--paper); border: 1.5px solid var(--ink); padding: 26px 26px 14px; }
+.form-sheet h2 { font: 700 .95rem var(--sans); letter-spacing: .04em; margin-bottom: 4px; }
+.form-sheet .mono { color: var(--muted); display: block; margin-bottom: 16px; }
+.reason { display: grid; grid-template-columns: 30px 26px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: .93rem; line-height: 1.35; }
+.reason input { position: absolute; opacity: 0; }
+.reason .no { font: .8rem var(--mono); color: var(--muted); padding-top: 3px; }
+.reason .bx { width: 22px; height: 22px; border: 1.5px solid var(--ink); position: relative; margin-top: 1px; }
+.reason input:checked ~ .bx::before, .reason input:checked ~ .bx::after { content: ''; position: absolute; left: -4px; right: -4px; top: 9px; height: 2.5px; background: var(--pen); transform: rotate(45deg); }
+.reason input:checked ~ .bx::after { transform: rotate(-45deg); }
+.reason input:focus-visible ~ .bx { outline: 2px solid var(--pen); outline-offset: 2px; }
+.reason:hover .bx { background: var(--wash); }
+.expl { border-top: 1px solid #3A3D44; padding: 26px 0 6px; }
+.expl:first-child { border-top: 0; padding-top: 0; }
+.expl h3 { font-size: 2rem; color: #fff; margin-bottom: 14px; }
+.expl h3 span { font: .85rem var(--mono); color: #FF8A73; display: block; margin-bottom: 6px; letter-spacing: 0; }
+.expl dl { margin: 0; display: grid; gap: 14px; }
+.expl dt { font-weight: 600; color: #fff; font-size: .95rem; }
+.expl dd { margin: 2px 0 0; color: #D3D6DB; }
+.expl dd ul { margin: 4px 0 0; padding-left: 18px; }
+.expl .sev { display: inline-block; font: .72rem var(--mono); padding: 2px 8px; border: 1px solid #FF8A73; color: #FF8A73; margin-bottom: 10px; }
+.result .intro { color: #D3D6DB; font-size: 1.05rem; margin: 0; }
+.result .intro b { color: #fff; }
+
+.tool-faq { padding: 64px 0 96px; border-top: 1.5px solid var(--ink); }
+.tool-faq .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; }
+.tool-faq h3 { font-size: 1.6rem; margin-bottom: 8px; }
+.tool-faq p { color: var(--ink-2); }
+
+@media (max-width: 1000px) {
+  .tool-cards { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .tool-head, .tool { grid-template-columns: minmax(0, 1fr); }
+  .tool .inputs { position: static; }
+  .promises { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 720px) {
+  .result { padding: 18px; } .result .paper { padding: 20px 16px; }
+  .tool-faq .cols { grid-template-columns: minmax(0, 1fr); }
+  .pricelist .rng, .pricelist .rng-h { display: none; }
+  .cal { gap: 2px; } .cal .c small { display: none; }
+  .tl .lb { font-size: .7rem; }
+}
+
 /* ---------- Ansökningsblanketten ---------- */
 .form-page { padding: 48px 0 110px; }
 .form-shell { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: start; }

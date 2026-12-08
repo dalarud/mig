@@ -39,104 +39,97 @@ Alternativ om Vidare är upptaget eller inte känns rätt:
 
 > Innan du bestämmer dig: kontrollera domän (vidare.se är troligen upptagen, så pröva t.ex. *vidaremigration.se* eller *vidare.nu*), sök i PRV:s varumärkesdatabas och hos Bolagsverket. "Vidare" är ett vanligt ord och därför ett svagt varumärke. Det går att använda, men kombinationen "Vidare Migrationsvägledning" är lättare att skydda.
 
-## 4. Tjänster och fasta priser (standardnivå, inkl. moms)
+## 4. Tjänster och fasta priser
 
-| Tjänst | Omfattning | Standardpris |
+Priserna är satta för en **mindre sidoverksamhet**: tydligt under advokatpriser och låga nog för att sänka tröskeln, men inte så låga att arbetet uppfattas som slarvigt. Utåt visas de som **"högst"-priser**. Efter bedömningen kan priset bli lägre, eller noll.
+
+| Tjänst | Omfattning | Högst |
 |---|---|---|
-| **Första bedömning** | Läser ansökan och ger skriftligt besked om, hur och till vilket pris | **Alltid kostnadsfri** |
-| Vägledningssamtal | 60 min video/telefon | 1 200 kr |
-| Granskning inför ansökan | Visum, UT eller medborgarskap före inlämning | 2 400 kr |
-| Beslutsgenomgång | Skriftlig analys av beslutet: grunder, svagheter, vägar framåt | 2 900 kr |
-| Yttrande / komplettering | Formulerat underlag till myndighet eller domstol | 4 500 kr |
-| Överklagande | Färdigt överklagande med argumentation och bevisning | 6 900 kr |
-| Ärendestöd hela vägen | Ombud genom ärendet, upp till 14 h | 14 500 kr |
+| **Första bedömning** | Läser ansökan och ger skriftligt besked om, hur och till vilket pris | **Alltid 0 kr** |
+| Vägledningssamtal | 45 min video/telefon | 500 kr |
+| Granskning inför ansökan | Visum, UT eller medborgarskap före inlämning | 900 kr |
+| Beslutsgenomgång | Skriftlig analys av beslutet | 1 200 kr |
+| Yttrande / komplettering | Formulerat underlag till myndighet eller domstol | 1 800 kr |
+| Överklagande | Färdigt överklagande | 2 900 kr |
+| Ärendestöd hela vägen | Ombud genom ärendet, upp till 12 h | 5 900 kr |
 
-Priserna ligger medvetet under advokattaxa men tydligt över "billig konsult". Det signalerar kvalitet. Alla priser finns på ett ställe, i `public/modell.js`.
+Arbetsgivare och företag får pris efter offert, i praktiken cirka 150 % av listpriset. Alla priser finns på ett ställe, i `public/modell.js`.
 
-## 5. Avgiftstrappan
+## 5. Behovsprövning och avgiftstrappa (internt, visas inte utåt)
+
+Den publika sidan säger bara att priset sätts utifrån **hela situationen, inte bara inkomsten**, att det aldrig blir högre än listpriset och att det kan bli gratis. Kriterier, poäng och matris finns bara i baksidan. Det gör att ingen kan "räkna sig" till en nivå, och du behåller handlingsutrymmet.
 
 ### 5.1 Fem nivåer
 
-| Nivå | Andel av standardpris | När |
-|---|---|---|
-| **Kostnadsfri** | 0 % | Stort behov, mycket små marginaler |
-| **Solidaritetspris** | 25 % | Små marginaler |
-| **Reducerat pris** | 50 % | Viss marginal och påtagligt behov |
-| **Standardpris** | 100 % | God marginal |
-| **Arbetsgivarpris** | 150 % | Ett företag eller en organisation betalar |
+Kostnadsfri (0 %), Solidaritet (25 %), Reducerat (50 %), Standard (100 %) och Arbetsgivare (150 %).
 
-### 5.2 Hur nivån bestäms: två frågor
+### 5.2 Betalningsförmåga: helhetsbedömning
 
-**A. Hur stort är behovet?** Sex kriterier, 0–3 poäng vardera (max 18):
+Utgångspunkten är personens självskattade marginal per vuxen och månad efter boende (band A–D). Sedan justeras bandet av **omständigheter** som personen kan kryssa i formuläret:
 
-| Kriterium | 0 | 3 |
-|---|---|---|
-| Brådska | Ingen frist | Frist under 1 vecka / verkställighet |
-| Konsekvens | Begränsad | Utvisning, familj splittras |
-| Sårbarhet | Ingen särskild | Flera sårbarheter / skyddsbehov |
-| Komplexitet | Enkel fråga | Mycket komplex |
-| Min hjälp kan påverka | Nej | Tydlig möjlighet |
-| Saknar annat stöd | Har ombud/biträde | Inget stöd alls |
-
-12 poäng eller mer ger **högt behov**, 7–11 **måttligt** och 6 eller mindre **lägre**.
-
-**B. Vad kan personen betala?** Självskattat: det som finns kvar att leva på **per vuxen och månad efter boendekostnad**. Det är enkelt att svara på och rättvisare än bruttoinkomst.
-
-| Band | Kvar per vuxen/mån |
+| Omständighet | Effekt |
 |---|---|
-| A | under 6 000 kr |
-| B | 6 000–12 000 kr |
-| C | 12 000–20 000 kr |
-| D | över 20 000 kr |
-| E | arbetsgivare/företag betalar |
+| Försörjer barn eller andra anhöriga | ett steg ned |
+| Skulder hos Kronofogden / betydande skulder | ett steg ned |
+| Bor och betalar från ett land med betydligt lägre lönenivå | ett steg ned |
+| Akut ekonomisk påfrestning (sjukdom, arbetslöshet, separation) | ett steg ned |
+| Saknar rätt att arbeta i Sverige just nu | ett steg ned |
+| En anhörig med god ekonomi betalar | ett steg upp |
+| Har sparade medel som täcker kostnaden | ett steg upp |
 
-**Matris: band × behov ger nivå**
+Bandet kan sänkas högst två steg och höjas högst ett, eftersom omständigheterna ska nyansera bedömningen och inte ta över den. Betalar en arbetsgivare gäller alltid band E. Personen kan också beskriva sin situation fritt. Baksidan visar förslaget med motivering, och du kan alltid välja ett annat band.
 
-| | Högt behov | Måttligt | Lägre |
+### 5.3 Behovet
+
+Sex kriterier, 0–3 poäng vardera: brådska, konsekvens, sårbarhet, komplexitet, om din hjälp kan påverka utfallet och om personen saknar annat stöd. Med 12 poäng eller mer är behovet högt, med 7–11 måttligt.
+
+### 5.4 Matris: band × behov
+
+| | Högt | Måttligt | Lägre |
 |---|---|---|---|
-| **A** | Kostnadsfri | Kostnadsfri | Solidaritet |
-| **B** | Kostnadsfri | Solidaritet | Reducerat |
-| **C** | Reducerat | Reducerat | Standard |
-| **D** | Standard | Standard | Standard |
-| **E** | Arbetsgivarpris | Arbetsgivarpris | Arbetsgivarpris |
+| A | Gratis | Gratis | 25 % |
+| B | Gratis | 25 % | 50 % |
+| C | 50 % | 50 % | 100 % |
+| D | 100 % | 100 % | 100 % |
+| E | 150 % | 150 % | 150 % |
 
-### 5.3 Regler som skyddar både dig och den sökande
+### 5.5 Regler
 
-1. **Bedömningen är alltid gratis** och alltid personlig.
-2. **Ingen betalning för hjälp som inte kan göra skillnad.** Får "Min hjälp kan påverka" 0 poäng föreslår systemet att du avböjer vänligt i stället för att ta betalt.
-3. **Spärrar** leder till hänvisning eller avböjande, inte till ett erbjudande:
-   - *Jäv*: du har själv handlagt eller beslutat i ärendet (eller ett närliggande).
-   - *Offentligt biträde* är eller bör förordnas (asyl, utvisning, förvar).
-   - *Kräver advokat* (brottmål, kvalificerad EU-rätt, skadestånd).
-   - *Kapacitet*: du hinner inte före fristen.
-4. **Månadskvot för avgiftsfria ärenden** (standard 4, går att ändra i baksidan). När kvoten är nådd föreslås solidaritetspris. Du kan alltid gå över kvoten medvetet, men beslutet blir synligt.
-5. **Du har sista ordet.** Förslaget är ett stöd. Du kan välja en annan nivå och motivera valet i en anteckning.
-6. **Ingen kontroll av underlag** som standard. Självskattning räcker, vilket sänker tröskeln och sparar tid. Vid tveksamhet kan du be om enkel bekräftelse, t.ex. beslut om försörjningsstöd.
-7. **Ingen framgångsavgift.** Det håller incitamenten rena och undviker att se ut som en advokatbyrå.
+Bedömningen är alltid gratis. Ingen betalning tas ut för hjälp som inte kan påverka utfallet. Spärrar (jäv, offentligt biträde, kräver advokat, kapacitet) leder till hänvisning. En månadskvot gäller för avgiftsfria ärenden. Du har alltid sista ordet. Inga framgångsavgifter tas ut.
 
-## 6. Ekonomin: ett räkneexempel
+## 6. Ekonomin: realistisk sidoverksamhet
 
-Antag ungefär 50 timmar per månad som sidoverksamhet.
+Antag ungefär 30 timmar per månad.
 
-| Uppdrag | Nivå | Intäkt (inkl. moms) | Timmar |
+| Uppdrag | Nivå | Intäkt | Timmar |
 |---|---|---|---|
-| 1 ärendestöd åt arbetsgivare | 150 % | 21 750 | 14 |
-| 2 överklaganden | 100 % | 13 800 | 13 |
-| 1 överklagande | 50 % | 3 450 | 6,5 |
-| 3 beslutsgenomgångar | 100 / 50 / 0 % | 4 350 | 7,5 |
-| 4 samtal | 100, 100, 25, 0 % | 2 700 | 4 |
-| 1 granskning | 100 % | 2 400 | 2 |
-| ~15 kostnadsfria bedömningar | 0 % | 0 | 7,5 |
-| **Summa** | | **48 450 kr** (≈ 38 760 kr ex moms) | **≈ 54 h** |
+| 3 granskningar åt en arbetsgivare | 150 % | 4 050 | 4,5 |
+| 1 överklagande | 100 % | 2 900 | 6 |
+| 1 överklagande | gratis | 0 | 6 |
+| 2 beslutsgenomgångar | 100 % + 50 % | 1 800 | 5 |
+| 3 samtal | 100, 100, 0 % | 1 000 | 2,5 |
+| ~8 kostnadsfria bedömningar | 0 % | 0 | 4 |
+| **Summa** | | **≈ 9 750 kr/mån** | **≈ 28 h** |
 
-Ungefär **700 kr/h ex moms** i snitt, samtidigt som cirka **en fjärdedel av tiden** går till kostnadsfri eller kraftigt rabatterad hjälp. **Arbetsgivarsegmentet bär modellen.** Ett enda arbetsgivarärende per månad finansierar ungefär tre kostnadsfria beslutsgenomgångar.
+Det blir knappt **117 000 kr per år**, alltså strax under gränsen för **momsbefrielse (120 000 kr/år)**. Ansök om momsbefrielse hos Skatteverket, så är listpriserna slutpriser. Ungefär en tredjedel av tiden går till kostnadsfri hjälp. Vill du tjäna mer är **arbetsgivare** (klippkort eller avtal om granskning) och **föreläsningar** de enkla hävstängerna, inte högre priser för privatpersoner.
 
-Hävstänger för att förbättra ekonomin:
+## 6b. Trafik: tre gratisverktyg
 
-- **Arbetsgivare och rekryteringsföretag**: granskningsavtal eller "klippkort" (t.ex. 5 granskningar för 15 000 kr ex moms).
-- **Förebyggande visumgranskning** är snabb och har hög volym, särskilt inför sommar och högtider.
-- **Föreläsningar och utbildning** för kommuner, HR-avdelningar och ideella organisationer: "Så läser en beslutsfattare ditt ärende."
-- **Momsbefrielse**: Vid en omsättning under 120 000 kr/år kan du ansöka om momsbefrielse hos Skatteverket. Det kan vara klokt det första året (priserna kan då behållas och marginalen ökar). Över gränsen gäller 25 % moms.
+Verktygen tar emot människor precis när de söker hjälp, ger verkligt värde utan krav och leder vidare till en kostnadsfri bedömning med uppgifterna redan ifyllda. Allt räknas ut i webbläsaren, och inga uppgifter sparas.
+
+| Verktyg | Vad det löser | Varför det saknas i dag | Sökord att äga |
+|---|---|---|---|
+| **Fristkollen** (`/verktyg/frist/`) | Sista dag att överklaga utifrån delgivningssätt (direkt, kvitto eller förenklad delgivning +2 v) och helgregeln (lag 1930:173), med en kalender och en påminnelse som .ics-fil | Beslut anger "tre veckor från delgivning", vilket många räknar fel på, särskilt vid förenklad delgivning och runt jul och påsk | "överklaga beslut migrationsverket frist", "tre veckor delgivning", "förenklad delgivning" |
+| **Väntat för länge?** (`/verktyg/vantetid/`) | Visar hur länge personen har väntat och när 6 månader har gått. Skriver en färdig begäran enligt 12 § FL, visar fyraveckorsfristen och lägger in en påminnelse | Mycket få känner till rätten att begära avgörande, och väntan på medborgarskap och arbetstillstånd är ett av de största irritationsmomenten | "lång handläggningstid medborgarskap", "migrationsverket svarar inte", "begära avgörande" |
+| **Visumavslag förklarat** (`/verktyg/visumavslag/`) | Kryssa i samma skäl som på EU:s avslagsblankett och få veta vad de betyder, hur ambassaden resonerar och vad som stärker nästa ansökan | Blanketten är kryptisk, och ingen förklarar den från ambassadens perspektiv. Det är din unika kompetens. | "avslag visum skäl 9", "visum avslag återvändande", "refused schengen visa reason" |
+
+Varje verktyg skickar vidare till `/ansok/` med typ, skede, frist och myndighet ifyllda, och med källan (`kalla`) sparad. Då ser du i baksidan vilket verktyg ärendet kom från.
+
+**Nästa steg för trafiken:**
+- engelska versioner av verktygen, särskilt visumverktyget (de som söker sitter ofta utomlands)
+- en kort guidesida per vanligt avslagsskäl
+- dela verktygen med ideella organisationer, kommunernas flyktingsamordnare och HR-nätverk
+- en enkel statistik utan cookies, t.ex. Plausible eller egen loggning, för att se vilka verktyg som leder till ansökningar
 
 ## 7. Arbetsflödet
 
@@ -197,7 +190,7 @@ Svarslöfte: **inom 3 arbetsdagar**, samma dag om fristen är under en vecka. Ba
 ## 10. Nästa steg
 
 1. **Bisyssla och anställning**: klargör din situation (se 8).
-2. **Fyll i platshållarna** i `public/index.html`: namn, år, antal beslut, ort, utbildning, porträtt och kontaktuppgifter.
+2. **Fyll i det som är markerat med röd streckad understrykning** i `public/index.html`: namn, år, ort, ärendeslag, lärosäte och porträtt. Fyll också i företagsuppgifterna i sidfoten.
 3. **Välj och säkra namn och domän.**
 4. **Juridiskt underlag**: uppdragsavtal, fullmaktsmall, integritetspolicy (utkast finns i `public/integritet.html`) och försäkring.
 5. **Driftsätt** på en EU-host bakom HTTPS. Lägg till e-postnotis vid ny ansökan och säker dokumentuppladdning.

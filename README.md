@@ -15,6 +15,7 @@ npm run demo   # valfritt: lägger in fem påhittade exempelärenden
 
 - Publik sida: http://localhost:3000
 - Ansökan: http://localhost:3000/ansok/
+- Verktyg: http://localhost:3000/verktyg/
 - Baksida: http://localhost:3000/admin/
 
 ## Struktur
@@ -24,6 +25,7 @@ npm run demo   # valfritt: lägger in fem påhittade exempelärenden
 | `server.js` | Server, API, inloggning, lagring i `data/arenden.json` |
 | `public/modell.js` | **Affärsmodellen**: tjänster, priser, nivåer, kriterier och matris. Ändra här. |
 | `public/index.html` | Publik sida (platshållare inom `[hakparenteser]`) |
+| `public/verktyg/` | Gratisverktyg: Fristkollen, Väntat för länge? och Visumavslag förklarat. Körs helt i webbläsaren. |
 | `public/ansok/` | Ansökningsformulär i fyra steg med fristvarning |
 | `public/admin/` | Baksida: inkorg, bedömning, prisförslag, erbjudandetext, anteckningar, gallring |
 | `public/integritet.html` | Utkast till integritetspolicy |

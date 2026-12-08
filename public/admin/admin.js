@@ -58,7 +58,7 @@ const thisMonth = iso => iso && iso.slice(0, 7) === new Date().toISOString().sli
 function freeThisMonth(exceptRef) {
   return state.cases.filter(c => c.ref !== exceptRef && c.assessment?.levelId === 'fri' && thisMonth(c.assessment.at) && !['avbojd', 'hanvisad'].includes(c.status)).length;
 }
-function selfBand(c) { return c.economy.payer === 'arbetsgivare' ? 'E' : (c.economy.incomeBand || 'D'); }
+function selfBand(c) { return V.foreslaBand(c.economy.incomeBand, c.economy.factors || [], c.economy.payer).band; }
 
 function defaultDraft(c) {
   if (c.assessment) return JSON.parse(JSON.stringify({ poang: c.assessment.poang, band: c.assessment.band, sparrar: c.assessment.sparrar || {}, override: c.assessment.override || '', tjanster: c.offer?.tjanster || [], meddelande: c.offer?.meddelande || '' }));
@@ -147,6 +147,7 @@ function renderDetail() {
         <div><span>Delgiven</span>${fmtDate(c.case.servedDate)}</div>
         <div><span>Frist</span><input type="date" id="deadline" value="${esc(c.case.deadline)}" style="padding:4px 8px;font-size:.88rem"> ${fristBadge(c)}</div>
         <div><span>Ombud/biträde</span>${esc({ nej: 'Nej', offentligt: 'Offentligt biträde', annat: 'Advokat/annan' }[c.case.hasCounsel] || '–')}</div>
+        <div><span>Kom via</span>${esc(c.case.source || 'webbplatsen')}</div>
         <div><span>Kontakt</span>${esc(c.applicant.email)}${c.applicant.phone ? '<br>' + esc(c.applicant.phone) : ''}</div>
         <div><span>Språk · land · föredrar</span>${esc([c.applicant.language, c.applicant.country, c.applicant.contactPref].filter(Boolean).join(' · ') || '–')}</div>
       </div>
@@ -159,6 +160,9 @@ function renderDetail() {
         <div><span>Hushåll</span>${c.economy.householdAdults} vuxna, ${c.economy.householdChildren} barn</div>
         <div><span>Kvar per vuxen/mån</span>${esc((V.INKOMSTBAND.find(b => b.id === c.economy.incomeBand) || {}).namn || 'Ej angivet')}</div>
       </div>
+      ${(c.economy.factors || []).length ? `<ul class="log" style="margin-top:10px">${c.economy.factors.map(id => `<li>${esc((V.FAKTORER.find(f => f.id === id) || { namn: id }).namn)}</li>`).join('')}</ul>` : ''}
+      ${c.economy.situation ? `<div class="quote" style="margin-top:10px">${esc(c.economy.situation)}</div>` : ''}
+      <p class="muted" style="font-size:.82rem;margin:10px 0 0">Föreslaget band <b>${sb}</b>: ${V.foreslaBand(c.economy.incomeBand, c.economy.factors || [], c.economy.payer).motivering.map(esc).join(' ')}</p>
       ${c.economy.requestFree ? `<div class="quote" style="margin-top:10px"><b>Ber om avgiftsfri prövning.</b> ${esc(c.economy.freeReason)}</div>` : ''}
     </div>
 
@@ -168,7 +172,7 @@ function renderDetail() {
     </div>
     <div class="d-sec"><h3>Betalningsförmåga</h3>
       <div class="bands">${V.INKOMSTBAND.map(b => `<button type="button" data-b="${b.id}" class="${dr.band === b.id ? 'on' : ''} ${sb === b.id ? 'self' : ''}" title="${esc(b.text)}"><b>${b.id}</b>${esc(b.namn)}</button>`).join('')}</div>
-      <p class="muted" style="font-size:.8rem;margin:8px 0 0">Understruken = personens egen uppgift. Justera om du vet mer.</p>
+      <p class="muted" style="font-size:.8rem;margin:8px 0 0">Understruken = förslag utifrån personens uppgifter och omständigheter. Justera om du vet mer.</p>
     </div>
     <div class="d-sec blocks"><h3>Spärrar</h3>
       ${V.SPARRAR.map(sp => `<label><input type="checkbox" data-s="${sp.id}" ${dr.sparrar[sp.id] ? 'checked' : ''}> ${esc(sp.namn)}</label>`).join('')}

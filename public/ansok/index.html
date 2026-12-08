@@ -33,6 +33,7 @@
       <div class="form-meta"><span>Vidare · Ansökan om bedömning</span><span id="stepno">Del 1 av 4</span></div>
       <form id="form" novalidate>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="source" id="source">
 
         <!-- Steg 1 -->
         <fieldset class="fstep active" data-step="1">
@@ -95,8 +96,8 @@
 
         <!-- Steg 3 -->
         <fieldset class="fstep" data-step="3">
-          <h2>Din ekonomi.</h2>
-          <p class="muted">Jag frågar för att kunna sätta ett rimligt pris – eller erbjuda hjälpen gratis. Du behöver inte visa underlag nu.</p>
+          <h2>Din ekonomi och situation.</h2>
+          <p class="muted">Jag ser till hela din situation, inte bara inkomsten, när jag sätter ett rimligt pris eller erbjuder hjälpen gratis. Du behöver inte visa underlag.</p>
           <div class="field">
             <span class="label">Vem betalar för hjälpen?</span>
             <div class="choices">
@@ -114,6 +115,11 @@
             <p class="hint">Räkna per vuxen i hushållet. Ungefärligt räcker.</p>
             <div class="choices two" id="income-bands"></div>
           </div>
+          <div class="field">
+            <span class="label">Stämmer något av detta? <span class="muted">(frivilligt)</span></span>
+            <div id="factors"></div>
+          </div>
+          <div class="field"><label for="situation">Något annat jag bör veta om din situation? <span class="muted">(frivilligt)</span></label><textarea id="situation" name="situation" style="min-height:80px"></textarea></div>
           <label class="check"><input type="checkbox" name="requestFree" id="requestFree"><span>Jag vill att du prövar om jag kan få hjälp <b>kostnadsfritt</b>.</span></label>
           <div class="field" id="freeReason-wrap" style="display:none"><label for="freeReason">Berätta kort varför <span class="muted">(frivilligt)</span></label><textarea id="freeReason" name="freeReason" style="min-height:90px"></textarea></div>
         </fieldset>

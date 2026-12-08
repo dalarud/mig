@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Väntat för länge på beslut? Begär att ärendet avgörs | Vidare</title>
+<meta name="description" content="Har du väntat mer än sex månader på Migrationsverket, till exempel om medborgarskap eller uppehållstillstånd? Enligt 12 § förvaltningslagen kan du begära att ärendet avgörs. Se var du står och få en färdig begäran.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+    <nav class="nav-links" id="nav">
+      <a href="/verktyg/frist/">Fristkollen</a>
+      <a href="/verktyg/vantetid/">Väntetid</a>
+      <a href="/verktyg/visumavslag/">Visumavslag</a>
+      <a href="/#avgifter">Avgifter</a>
+      <a href="/ansok/" class="btn btn-primary">Ansök om bedömning</a>
+    </nav>
+    <button class="menu-btn" aria-label="Meny" aria-controls="nav" aria-expanded="false">Meny</button>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="crumbs"><a href="/">Vidare</a> / <a href="/verktyg/">Verktyg</a> / Väntat för länge?</div>
+    <div class="tool-head">
+      <h1>Väntat mer än sex månader? Du kan kräva ett beslut.</h1>
+      <p>Enligt förvaltningslagen får du skriftligen begära att ärendet avgörs när det har gått sex månader. Myndigheten har sedan fyra veckor på sig att antingen besluta eller avslå din begäran i ett eget beslut, och det beslutet kan du överklaga.</p>
+    </div>
+    <div class="tool">
+      <form class="inputs" id="f">
+        <div class="field">
+          <label for="slag">Vad har du ansökt om?</label>
+          <select id="slag" name="slag">
+            <option value="medborgarskap">Svenskt medborgarskap</option>
+            <option value="uppehållstillstånd för arbete">Arbetstillstånd</option>
+            <option value="uppehållstillstånd på grund av anknytning">Uppehållstillstånd, familj</option>
+            <option value="uppehållstillstånd för studier">Uppehållstillstånd, studier</option>
+            <option value="förlängning av uppehållstillstånd">Förlängning av uppehållstillstånd</option>
+            <option value="permanent uppehållstillstånd">Permanent uppehållstillstånd</option>
+            <option value="annat">Annat</option>
+          </select>
+        </div>
+        <div class="field"><label for="ansokt">Dag din ansökan kom in</label><p class="hint">Står i mottagningsbeviset eller på Mina sidor.</p><input type="date" id="ansokt" name="ansokt"></div>
+        <div class="field">
+          <span class="label">Har du redan begärt att ärendet avgörs?</span>
+          <div class="choices two">
+            <label class="choice"><input type="radio" name="begart" value="nej" checked><span>Nej</span></label>
+            <label class="choice"><input type="radio" name="begart" value="ja"><span>Ja</span></label>
+          </div>
+        </div>
+        <div class="field" id="begart-wrap" hidden><label for="begartdag">Dag begäran kom in</label><input type="date" id="begartdag" name="begartdag"></div>
+        <details style="border:0;margin-top:10px"><summary style="font:600 .95rem var(--sans);padding:6px 0">Uppgifter till din begäran (frivilligt)</summary>
+          <div class="field" style="margin-top:12px"><label for="namn">Namn</label><input type="text" id="namn" name="namn" autocomplete="name"></div>
+          <div class="row">
+            <div class="field"><label for="fodd">Födelsedatum</label><input type="text" id="fodd" name="fodd" placeholder="ÅÅÅÅ-MM-DD"></div>
+            <div class="field"><label for="nr">Ärende- eller kontrollnummer</label><input type="text" id="nr" name="nr"></div>
+          </div>
+          <div class="field"><label for="kontakt">Adress eller e-post för svar</label><input type="text" id="kontakt" name="kontakt"></div>
+          <p class="hint">Uppgifterna stannar i din webbläsare och används bara för att fylla i brevet.</p>
+        </details>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <div class="paper" id="out"><p class="empty-state">Ange dagen då din ansökan kom in så visas hur länge du har väntat och vad du kan göra.</p></div>
+        <div class="actions" id="acts" hidden>
+          <button class="btn btn-ghost" type="button" id="copy">Kopiera begäran</button>
+          <button class="btn btn-ghost" type="button" id="print">Skriv ut</button>
+          <button class="btn btn-ghost" type="button" id="ics">Påminnelse i kalendern</button>
+          <a class="btn btn-primary" id="cta" href="/ansok/">Få hjälp med ditt ärende</a>
+        </div>
+        <p class="fine">Skicka begäran skriftligt till Migrationsverket och spara en kopia. Fristen på fyra veckor räknas från dagen då begäran kom in. Reglerna gäller ärenden som du själv har startat och som ännu inte har avgjorts i första instans. De gäller inte ärenden som ligger hos domstol.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="tool-faq">
+    <div class="wrap">
+      <div class="cols">
+        <div><h3>Blir mitt ärende sämre bedömt om jag begär ett beslut?</h3><p>Nej, det ska det inte bli. Men om utredningen inte är klar kan myndigheten avgöra ärendet på det underlag som finns. Se därför till att allt är inskickat innan du begär ett avgörande, och fråga om något saknas.</p></div>
+        <div><h3>Vad händer om myndigheten avslår min begäran?</h3><p>Då ska myndigheten fatta ett särskilt beslut, och det kan du överklaga till domstol. Domstolen prövar om ärendet har dragit ut onödigt länge och kan förelägga myndigheten att avgöra det.</p></div>
+        <div><h3>Räknas tiden från när jag skickade ansökan?</h3><p>Den räknas från när ansökan kom in till myndigheten. Om ansökan var ofullständig kan myndigheten hävda att ärendet startade senare. Spara mottagningsbevis och kvitton på kompletteringar.</p></div>
+        <div><h3>Kan jag göra något innan sex månader har gått?</h3><p>Ja. Kontrollera att ansökan är komplett, svara snabbt på kompletteringar och meddela ändrade uppgifter. Myndigheten ska också själv underrätta dig om avgörandet kommer att bli väsentligt försenat.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><span class="logo-word">Vidare.</span><p style="margin-top:14px;max-width:26em">Vägledning i migrations-, visum- och medborgarskapsärenden, av en tidigare beslutsfattare.</p></div>
+      <div><h4>Verktyg</h4><a href="/verktyg/frist/">Fristkollen</a><a href="/verktyg/vantetid/">Väntat för länge?</a><a href="/verktyg/visumavslag/">Visumavslag förklarat</a></div>
+      <div><h4>Vidare</h4><a href="/">Startsida</a><a href="/#avgifter">Avgifter</a><a href="/ansok/">Ansök om bedömning</a><a href="/integritet.html">Integritetspolicy</a></div>
+    </div>
+    <p class="legal">Verktygen ger vägledning och ersätter inte en bedömning av ditt enskilda ärende. Kontrollera alltid uppgifterna i ditt beslut. Inga uppgifter du fyller i här sparas eller skickas någonstans; allt räknas ut i din webbläsare. Vidare har ingen koppling till Migrationsverket, utlandsmyndigheterna eller domstolarna. © 2026 Vidare.</p>
+  </div>
+</footer>
+<script src="/verktyg/verktyg.js"></script>
+<script src="/verktyg/vantetid/vantetid.js"></script>
+</body>
+</html>
