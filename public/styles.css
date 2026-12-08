@@ -185,7 +185,13 @@ section { padding: clamp(64px, 9vw, 120px) 0; }
 /* Om */
 .wash { background: var(--wash); }
 .about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-.portrait { aspect-ratio: 4 / 5; background: #E2E0DA; display: grid; place-items: center; color: var(--muted); font: .8rem var(--mono); border: 1px solid var(--line); }
+.seal { position: relative; aspect-ratio: 4 / 5; background: var(--paper, #F4F1EA); border: 1px solid var(--line); box-shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgba(0,0,0,.35); overflow: hidden; }
+.seal::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 27px, #E4E0D6 27px 28px); opacity: .7; }
+.stamp { position: absolute; padding: 12px 18px; border: 2.5px solid currentColor; border-radius: 6px; font: 600 1.05rem/1.15 var(--sans); text-transform: none; text-align: center; mix-blend-mode: multiply; }
+.stamp small { font: .72rem var(--mono); opacity: .85; }
+.stamp.s1 { top: 18%; left: 10%; color: #2B3A67; transform: rotate(-8deg); }
+.stamp.s2 { top: 44%; right: 8%; color: var(--pen); transform: rotate(6deg); }
+.seal-note { position: absolute; left: 10%; right: 10%; bottom: 12%; font: italic 1.5rem/1.15 var(--serif); background: linear-gradient(transparent 55%, var(--mark) 55%); width: fit-content; }
 .about .quote { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 28px; }
 .cv { margin: 28px 0 0; border-top: 1.5px solid var(--ink); }
 .cv div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px solid #D6D3CC; }
@@ -480,7 +486,8 @@ textarea { min-height: 150px; resize: vertical; }
   .stop { border-top: 2px solid var(--ink); padding-top: 34px; }
   .stop::before { top: -11px; }
   .form-aside { position: static; }
-  .about .portrait { max-width: 280px; }
+  .about .seal { max-width: 300px; aspect-ratio: 5 / 4; }
+  .seal .s1 { top: 10%; } .seal .s2 { top: 40%; } .seal-note { bottom: 9%; font-size: 1.3rem; }
   .foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
