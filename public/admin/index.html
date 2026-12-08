@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vidare · Ärenden</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="admin">
+
+<!-- Inloggning -->
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <svg width="44" height="44" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="#12262B" stroke-width="1.4"/><path d="M11 13 L20 28 L29 13" fill="none" stroke="#12262B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28 L33 28" stroke="#A9814A" stroke-width="2" stroke-linecap="round"/></svg>
+    <h1>Vidare</h1>
+    <p class="muted">Ärendehantering</p>
+    <input type="password" id="pw" placeholder="Lösenord" autocomplete="current-password" required>
+    <button class="btn btn-primary" style="width:100%;justify-content:center">Logga in</button>
+    <div class="alert err" id="login-err"></div>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="side-logo"><span class="logo-word">Vidare</span><small>Ärenden</small></div>
+    <nav class="side-nav" id="filters">
+      <button data-f="inkorg" class="on">Inkorg <i id="c-inkorg"></i></button>
+      <button data-f="bradskande">Brådskande <i id="c-bradskande"></i></button>
+      <button data-f="erbjudande">Erbjudande skickat <i id="c-erbjudande"></i></button>
+      <button data-f="aktiv">Aktiva <i id="c-aktiv"></i></button>
+      <button data-f="vilande">Vilande <i id="c-vilande"></i></button>
+      <button data-f="arkiv">Avslutade & hänvisade <i id="c-arkiv"></i></button>
+      <button data-f="alla">Alla <i id="c-alla"></i></button>
+    </nav>
+    <div class="quota" id="quota"></div>
+    <button class="btn btn-ghost small" id="logout" style="margin-top:auto">Logga ut</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="view-title">Inkorg</h1>
+      <input type="search" id="search" placeholder="Sök namn, ref, text …">
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="split">
+      <div class="list" id="list"></div>
+      <div class="detail" id="detail"><div class="empty">Välj ett ärende i listan.</div></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/modell.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

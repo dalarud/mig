@@ -1,0 +1,359 @@
+'use strict';
+const V = window.VIDARE;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('sv-SE') : '–';
+const fmtDT = iso => new Date(iso).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+
+const TYPNAMN = { 'avslag-ut': 'Avslag UT', overklagande: 'Överklagande', visum: 'Visum', medborgarskap: 'Medborgarskap', arbetstillstand: 'Arbetstillstånd', familj: 'Familj', studier: 'Studier', forlangning: 'Förlängning', annat: 'Annat' };
+const STAGENAMN = { 'fore-ansokan': 'Inte ansökt', vantar: 'Väntar på beslut', beslut: 'Har fått beslut', overklagat: 'Överklagat', 'laga-kraft': 'Laga kraft' };
+const STATUS = { ny: 'Ny', bedomning: 'Under bedömning', erbjudande: 'Erbjudande skickat', aktiv: 'Aktiv', vilande: 'Vilande', avslutad: 'Avslutad', hanvisad: 'Hänvisad', avbojd: 'Avböjd' };
+const OPEN = ['ny', 'bedomning', 'erbjudande', 'aktiv'];
+
+let state = { cases: [], settings: { freeCasesPerMonth: 4 }, filter: 'inkorg', q: '', sel: null, draft: null };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (r.status === 401 && path !== '/api/login') { showLogin(); throw new Error('Inte inloggad'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Fel');
+  return j;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---------- Inloggning ----------
+function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await api('/api/login', { method: 'POST', body: { password: $('#pw').value } }); $('#pw').value = ''; start(); }
+  catch (err) { $('#login-err').textContent = err.message; $('#login-err').classList.add('show'); }
+});
+$('#logout').addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); showLogin(); });
+
+async function start() {
+  try { await api('/api/session'); } catch { return showLogin(); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  await reload();
+}
+async function reload() {
+  const j = await api('/api/arenden');
+  state.cases = j.cases; state.settings = j.settings || state.settings;
+  render();
+}
+
+// ---------- Beräkningar ----------
+function daysLeft(c) {
+  if (!c.case.deadline) return null;
+  return Math.ceil((new Date(c.case.deadline) - new Date(new Date().toDateString())) / 864e5);
+}
+function fristBadge(c) {
+  const d = daysLeft(c);
+  if (d === null || !OPEN.includes(c.status)) return '';
+  if (d < 0) return `<span class="badge frist-rod">Frist passerad</span>`;
+  if (d <= 7) return `<span class="badge frist-rod">${d} d kvar</span>`;
+  if (d <= 21) return `<span class="badge frist-gul">${d} d kvar</span>`;
+  return `<span class="badge">${d} d kvar</span>`;
+}
+const thisMonth = iso => iso && iso.slice(0, 7) === new Date().toISOString().slice(0, 7);
+function freeThisMonth(exceptRef) {
+  return state.cases.filter(c => c.ref !== exceptRef && c.assessment?.levelId === 'fri' && thisMonth(c.assessment.at) && !['avbojd', 'hanvisad'].includes(c.status)).length;
+}
+function selfBand(c) { return c.economy.payer === 'arbetsgivare' ? 'E' : (c.economy.incomeBand || 'D'); }
+
+function defaultDraft(c) {
+  if (c.assessment) return JSON.parse(JSON.stringify({ poang: c.assessment.poang, band: c.assessment.band, sparrar: c.assessment.sparrar || {}, override: c.assessment.override || '', tjanster: c.offer?.tjanster || [], meddelande: c.offer?.meddelande || '' }));
+  const d = daysLeft(c);
+  const bradska = d === null ? 0 : d <= 7 ? 3 : d <= 21 ? 2 : 1;
+  const stod = ['offentligt', 'annat'].includes(c.case.hasCounsel) ? 0 : 2;
+  const tj = c.case.stage === 'beslut' ? ['beslut'] : c.case.stage === 'fore-ansokan' ? ['granskning'] : ['samtal'];
+  return { poang: { bradska, konsekvens: 1, sarbarhet: 0, komplexitet: 1, paverkan: 2, stod }, band: selfBand(c), sparrar: {}, override: '', tjanster: tj, meddelande: '' };
+}
+function suggestion(c, dr) {
+  return V.foreslaNiva({ poang: dr.poang, band: dr.band, sparrar: dr.sparrar, friaDennaManad: freeThisMonth(c.ref), friKvot: state.settings.freeCasesPerMonth });
+}
+function chosenLevel(c, dr) {
+  const s = suggestion(c, dr);
+  return dr.override ? V.NIVAER.find(n => n.id === dr.override) : s.niva;
+}
+
+// ---------- Rendering ----------
+const FILTERS = {
+  inkorg: c => ['ny', 'bedomning'].includes(c.status),
+  bradskande: c => OPEN.includes(c.status) && daysLeft(c) !== null && daysLeft(c) <= 7,
+  erbjudande: c => c.status === 'erbjudande',
+  aktiv: c => c.status === 'aktiv',
+  vilande: c => c.status === 'vilande',
+  arkiv: c => ['avslutad', 'hanvisad', 'avbojd'].includes(c.status),
+  alla: () => true,
+};
+function render() {
+  for (const k in FILTERS) $('#c-' + k).textContent = state.cases.filter(FILTERS[k]).length || '';
+  $('#view-title').textContent = document.querySelector(`[data-f="${state.filter}"]`).firstChild.textContent.trim();
+
+  // KPI
+  const open = state.cases.filter(c => OPEN.includes(c.status));
+  const fri = freeThisMonth();
+  const value = state.cases.filter(c => ['aktiv', 'avslutad'].includes(c.status) && c.offer && thisMonth(c.offer.at)).reduce((s, c) => s + (c.offer.total || 0), 0);
+  const proBonoValue = state.cases.filter(c => c.offer && thisMonth(c.offer.at) && ['aktiv', 'avslutad', 'erbjudande'].includes(c.status)).reduce((s, c) => s + Math.max(0, (c.offer.standardTotal || 0) - (c.offer.total || 0)), 0);
+  $('#kpis').innerHTML = `
+    <div class="kpi"><b>${state.cases.filter(c => c.status === 'ny').length}</b><span>Nya att bedöma</span></div>
+    <div class="kpi ${state.cases.filter(FILTERS.bradskande).length ? 'alert-k' : ''}"><b>${state.cases.filter(FILTERS.bradskande).length}</b><span>Frist inom 7 dagar</span></div>
+    <div class="kpi"><b>${open.length}</b><span>Öppna ärenden</span></div>
+    <div class="kpi"><b>${V.kr(value)}</b><span>Uppdragsvärde denna månad</span></div>
+    <div class="kpi"><b>${V.kr(proBonoValue)}</b><span>Rabatt/pro bono-värde denna månad</span></div>`;
+  const kv = state.settings.freeCasesPerMonth;
+  $('#quota').innerHTML = `<b>Avgiftsfria ärenden</b><div class="meter"><i style="width:${kv ? Math.min(100, fri / kv * 100) : 100}%"></i></div>
+    ${fri} av <input type="number" min="0" max="50" value="${kv}" id="kvot" aria-label="Månadskvot"> denna månad`;
+  $('#kvot').addEventListener('change', async e => {
+    const j = await api('/api/installningar', { method: 'PUT', body: { freeCasesPerMonth: e.target.value } });
+    state.settings = j.settings; toast('Kvot sparad'); render();
+  });
+
+  // Lista
+  const q = state.q.toLowerCase();
+  const rows = state.cases.filter(FILTERS[state.filter]).filter(c => !q || JSON.stringify([c.ref, c.applicant, c.case.description]).toLowerCase().includes(q))
+    .sort((a, b) => (daysLeft(a) ?? 999) - (daysLeft(b) ?? 999) || b.createdAt.localeCompare(a.createdAt));
+  $('#list').innerHTML = rows.length ? rows.map(c => `
+    <div class="item ${c.ref === state.sel ? 'sel' : ''}" data-ref="${c.ref}">
+      <span class="n">${esc(c.applicant.name)}</span><span class="r">${c.ref}</span>
+      <span class="t"><span class="badge ${c.status}">${STATUS[c.status]}</span>${esc(TYPNAMN[c.case.type])} ${fristBadge(c)}
+      ${c.assessment ? `<span class="badge ${c.assessment.levelId === 'fri' ? 'fri' : ''}">${esc(c.assessment.levelLabel)}</span>` : ''}
+      ${c.economy.requestFree && !c.assessment ? '<span class="badge">Ber om avgiftsfri</span>' : ''}</span>
+    </div>`).join('') : '<div class="empty">Inga ärenden här.</div>';
+  renderDetail();
+}
+
+function renderDetail() {
+  const c = state.cases.find(x => x.ref === state.sel);
+  if (!c) { $('#detail').innerHTML = '<div class="empty">Välj ett ärende i listan.</div>'; return; }
+  if (!state.draft || state.draft._ref !== c.ref) state.draft = { ...defaultDraft(c), _ref: c.ref };
+  const dr = state.draft;
+  const s = suggestion(c, dr);
+  const lvl = chosenLevel(c, dr);
+  const sb = selfBand(c);
+
+  $('#detail').innerHTML = `
+  <div class="d-head">
+    <div><h2>${esc(c.applicant.name)}</h2><span class="muted">${c.ref} · inkom ${fmtDT(c.createdAt)}</span></div>
+    <select id="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === c.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  </div>
+  <div class="d-body">
+    <div class="d-sec"><h3>Ärendet</h3>
+      <div class="facts-grid">
+        <div><span>Typ</span>${esc(TYPNAMN[c.case.type])}</div>
+        <div><span>Skede</span>${esc(STAGENAMN[c.case.stage] || '–')}</div>
+        <div><span>Myndighet</span>${esc(c.case.authority || '–')}</div>
+        <div><span>Ärendenr</span>${esc(c.case.caseNumber || '–')}</div>
+        <div><span>Delgiven</span>${fmtDate(c.case.servedDate)}</div>
+        <div><span>Frist</span><input type="date" id="deadline" value="${esc(c.case.deadline)}" style="padding:4px 8px;font-size:.88rem"> ${fristBadge(c)}</div>
+        <div><span>Ombud/biträde</span>${esc({ nej: 'Nej', offentligt: 'Offentligt biträde', annat: 'Advokat/annan' }[c.case.hasCounsel] || '–')}</div>
+        <div><span>Kontakt</span>${esc(c.applicant.email)}${c.applicant.phone ? '<br>' + esc(c.applicant.phone) : ''}</div>
+        <div><span>Språk · land · föredrar</span>${esc([c.applicant.language, c.applicant.country, c.applicant.contactPref].filter(Boolean).join(' · ') || '–')}</div>
+      </div>
+    </div>
+    <div class="d-sec"><h3>Beskrivning</h3><div class="quote">${esc(c.case.description)}</div>
+      ${c.case.goal ? `<h3 style="margin-top:14px">Vill uppnå</h3><div class="quote">${esc(c.case.goal)}</div>` : ''}</div>
+    <div class="d-sec"><h3>Ekonomi (självskattad)</h3>
+      <div class="facts-grid">
+        <div><span>Betalare</span>${esc(c.economy.payer || '–')}</div>
+        <div><span>Hushåll</span>${c.economy.householdAdults} vuxna, ${c.economy.householdChildren} barn</div>
+        <div><span>Kvar per vuxen/mån</span>${esc((V.INKOMSTBAND.find(b => b.id === c.economy.incomeBand) || {}).namn || 'Ej angivet')}</div>
+      </div>
+      ${c.economy.requestFree ? `<div class="quote" style="margin-top:10px"><b>Ber om avgiftsfri prövning.</b> ${esc(c.economy.freeReason)}</div>` : ''}
+    </div>
+
+    <div class="d-sec"><h3>Bedömning av behov</h3>
+      ${V.KRITERIER.map(k => `<div class="crit"><label>${k.namn}</label><div class="seg" data-k="${k.id}">
+        ${k.steg.map((t, i) => `<button type="button" data-v="${i}" class="${dr.poang[k.id] === i ? 'on' : ''}"><b>${i}</b>${esc(t)}</button>`).join('')}</div></div>`).join('')}
+    </div>
+    <div class="d-sec"><h3>Betalningsförmåga</h3>
+      <div class="bands">${V.INKOMSTBAND.map(b => `<button type="button" data-b="${b.id}" class="${dr.band === b.id ? 'on' : ''} ${sb === b.id ? 'self' : ''}" title="${esc(b.text)}"><b>${b.id}</b>${esc(b.namn)}</button>`).join('')}</div>
+      <p class="muted" style="font-size:.8rem;margin:8px 0 0">Understruken = personens egen uppgift. Justera om du vet mer.</p>
+    </div>
+    <div class="d-sec blocks"><h3>Spärrar</h3>
+      ${V.SPARRAR.map(sp => `<label><input type="checkbox" data-s="${sp.id}" ${dr.sparrar[sp.id] ? 'checked' : ''}> ${esc(sp.namn)}</label>`).join('')}
+    </div>
+
+    <div class="d-sec"><h3>Förslag</h3>
+      <div class="suggest ${s.sparr ? 'blocked' : ''}">
+        <div class="lvl"><small>${s.sparr ? 'Spärr' : 'Föreslagen nivå'}</small>${s.sparr ? (s.sparr.utfall === 'avbojd' ? 'Avböj' : 'Hänvisa') : esc(s.niva.namn)}</div>
+        <div class="score">Behovspoäng ${s.summa}/18 · ${esc(s.behov.namn)} · Band ${dr.band}</div>
+        <div class="why">${s.motivering.map(esc).join(' ')}</div>
+      </div>
+      ${s.varningar.length ? `<ul class="warns">${s.varningar.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+      ${s.sparr ? '' : `<div class="field" style="margin-top:14px"><label for="override">Välj annan nivå (motivera i anteckning)</label>
+        <select id="override"><option value="">Använd förslaget</option>${V.NIVAER.map(n => `<option value="${n.id}" ${dr.override === n.id ? 'selected' : ''}>${n.namn} (${Math.round(n.andel * 100)} %)</option>`).join('')}</select></div>`}
+      <div class="actions"><button class="btn btn-ghost small" id="save-assess">Spara bedömning</button></div>
+    </div>
+
+    ${s.sparr ? renderReferral(c, s) : renderOffer(c, dr, lvl)}
+
+    <div class="d-sec"><h3>Anteckningar</h3>
+      ${c.notes.map(n => `<div class="quote" style="margin-bottom:8px"><span class="muted" style="font-size:.78rem">${fmtDT(n.at)}</span><br>${esc(n.text)}</div>`).join('')}
+      <textarea id="note" placeholder="Ny anteckning (endast för dig)…" style="min-height:70px"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn btn-ghost small" id="add-note">Lägg till</button></div>
+    </div>
+    <div class="d-sec"><h3>Händelselogg</h3><ul class="log">${c.log.slice().reverse().map(l => `<li><time>${fmtDT(l.at)}</time>${esc(l.text)}</li>`).join('')}</ul></div>
+    <div class="d-sec"><h3>Data</h3><div class="actions">
+      <button class="btn btn-ghost small" id="export">Exportera (registerutdrag)</button>
+      <button class="btn btn-ghost small" id="delete" style="color:var(--danger)">Radera ärendet permanent</button></div></div>
+  </div>`;
+  bindDetail(c);
+}
+
+function renderOffer(c, dr, lvl) {
+  const svcs = V.TJANSTER.filter(t => !t.alltidGratis);
+  const std = dr.tjanster.reduce((s, id) => s + (V.TJANSTER.find(t => t.id === id)?.pris || 0), 0);
+  const tot = dr.tjanster.reduce((s, id) => s + V.pris(id, lvl.id), 0);
+  if (!dr.meddelande) dr.meddelande = offerText(c, dr, lvl, tot, std);
+  return `<div class="d-sec"><h3>Erbjudande – ${esc(lvl.namn)}</h3>
+    <div class="offer-grid">${svcs.map(t => `<label class="svc-row"><input type="checkbox" data-t="${t.id}" ${dr.tjanster.includes(t.id) ? 'checked' : ''}>
+      <span>${esc(t.namn)} <span class="muted" style="font-size:.8rem">· ${t.tid}</span></span>
+      ${lvl.andel !== 1 ? `<s>${V.kr(t.pris)}</s>` : '<span></span>'}<b>${V.kr(V.pris(t.id, lvl.id))}</b></label>`).join('')}</div>
+    <div class="total"><span>Att betala${lvl.andel < 1 && std ? ` <span class="muted">(standard ${V.kr(std)})</span>` : ''}</span><b>${V.kr(tot)}</b></div>
+    <div class="field" style="margin-top:16px"><label for="msg">Besked till personen</label>
+      <textarea id="msg" class="offer-text">${esc(dr.meddelande)}</textarea></div>
+    <div class="actions">
+      <button class="btn btn-ghost small" id="regen">Skapa om text</button>
+      <button class="btn btn-ghost small" id="copy">Kopiera text</button>
+      <a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>
+      <button class="btn btn-primary small" id="save-offer">Spara & markera som skickat</button>
+    </div></div>`;
+}
+
+function renderReferral(c, s) {
+  const text = referralText(c, s);
+  return `<div class="d-sec"><h3>${s.sparr.utfall === 'avbojd' ? 'Avböja' : 'Hänvisa'}</h3>
+    <textarea id="msg" class="offer-text">${esc(text)}</textarea>
+    <div class="actions"><button class="btn btn-ghost small" id="copy">Kopiera text</button>
+    <a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>
+    <button class="btn btn-primary small" id="close-as" data-st="${s.sparr.utfall}">Markera som ${s.sparr.utfall === 'avbojd' ? 'avböjd' : 'hänvisad'}</button></div></div>`;
+}
+
+function offerText(c, dr, lvl, tot, std) {
+  const first = c.applicant.name.split(' ')[0];
+  const rows = dr.tjanster.map(id => { const t = V.TJANSTER.find(x => x.id === id); return `  • ${t.namn} – ${V.kr(V.pris(id, lvl.id))}`; }).join('\n');
+  const intro = lvl.id === 'fri'
+    ? 'Jag har bedömt ditt ärende och kan hjälpa dig utan kostnad. Det beror på att behovet är stort och att dina ekonomiska marginaler är små.'
+    : lvl.andel < 1
+      ? `Jag har bedömt ditt ärende och kan hjälpa dig. Utifrån din situation erbjuder jag ${lvl.namn.toLowerCase()} – du betalar ${Math.round(lvl.andel * 100)} % av standardpriset.`
+      : lvl.id === 'arbetsgivare'
+        ? 'Jag har bedömt ärendet och kan hjälpa till. Eftersom en arbetsgivare står för kostnaden gäller arbetsgivarpris, som också gör det möjligt för mig att hjälpa personer som inte kan betala.'
+        : 'Jag har bedömt ditt ärende och kan hjälpa dig till fast pris.';
+  const d = daysLeft(c);
+  return `Hej ${first},
+
+Tack för att du hörde av dig (ref. ${c.ref}).
+
+${intro}
+
+Mitt förslag:
+${rows || '  • [välj tjänst]'}
+
+Totalt: ${V.kr(tot)}${lvl.andel < 1 && lvl.id !== 'fri' ? ` (ordinarie ${V.kr(std)})` : ''} inkl. moms.${lvl.id !== 'fri' ? ' Betalning sker mot faktura, 30 dagar. Delbetalning går att ordna.' : ''}
+${d !== null && d >= 0 ? `\nObservera att din frist går ut ${c.case.deadline} (om ${d} dagar). Jag planerar arbetet så att vi hinner.\n` : ''}
+Så här går vi vidare:
+1. Svara ja på det här meddelandet.
+2. Du får ett kort uppdragsavtal och en säker länk för att ladda upp beslut och handlingar.
+3. Jag börjar arbeta inom [X] arbetsdagar.
+
+Bra att veta: Jag är inte advokat och ingen kan garantera utgången i ett ärende. Jag lovar en ärlig bedömning och att ditt ärende presenteras så bra som möjligt. Du har 14 dagars ångerrätt; om du vill att jag börjar direkt behöver du bekräfta det skriftligt.
+
+Vänliga hälsningar
+[Ditt namn]
+Vidare – migrationsvägledning`;
+}
+
+function referralText(c, s) {
+  const first = c.applicant.name.split(' ')[0];
+  const why = {
+    jav: 'Jag har tidigare varit involverad i ditt ärende, eller ett ärende med nära koppling till det, i min roll på myndigheten. För att du ska kunna lita fullt på den hjälp du får kan jag därför inte ta mig an det.',
+    offentligt: 'I ärenden av det här slaget har du ofta rätt till ett offentligt biträde som staten betalar. Begär det hos Migrationsverket eller domstolen om du inte redan har ett. Det är en bättre och kostnadsfri väg för dig.',
+    advokat: 'Ditt ärende kräver juridisk kompetens som en advokat har och jag inte har. Jag rekommenderar att du kontaktar en advokat med inriktning på migrationsrätt, eller en ideell organisation som erbjuder rättshjälp.',
+    kapacitet: 'Tyvärr hinner jag inte ge ditt ärende den tid det förtjänar före fristen. Vänta inte – lämna in ett kort överklagande i tid och komplettera senare.',
+  }[s.sparr.id];
+  return `Hej ${first},
+
+Tack för att du hörde av dig (ref. ${c.ref}). Jag har läst din ansökan noga.
+
+${why}
+
+Organisationer som kan hjälpa till:
+  • [Ideell organisation 1 – kontakt]
+  • [Ideell organisation 2 – kontakt]
+  • [Advokatsamfundets advokatsök]
+
+Jag önskar dig lycka till. Om situationen förändras är du välkommen att höra av dig igen.
+
+Vänliga hälsningar
+[Ditt namn]
+Vidare – migrationsvägledning`;
+}
+
+function assessmentPayload(c) {
+  const dr = state.draft, s = suggestion(c, dr), lvl = chosenLevel(c, dr);
+  return { poang: dr.poang, band: dr.band, sparrar: dr.sparrar, override: dr.override, summa: s.summa, behov: s.behov.id,
+    levelId: s.sparr ? s.sparr.utfall : lvl.id, levelLabel: s.sparr ? (s.sparr.utfall === 'avbojd' ? 'Avböjs' : 'Hänvisas') : lvl.namn };
+}
+
+function bindDetail(c) {
+  const dr = state.draft;
+  const rerender = (regen = true) => { if (regen) dr.meddelande = ''; const y = $('#detail').scrollTop; renderDetail(); $('#detail').scrollTop = y; };
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; dr.poang[seg.dataset.k] = Number(b.dataset.v); rerender();
+  }));
+  document.querySelectorAll('.bands button').forEach(b => b.addEventListener('click', () => { dr.band = b.dataset.b; rerender(); }));
+  document.querySelectorAll('[data-s]').forEach(i => i.addEventListener('change', () => { dr.sparrar[i.dataset.s] = i.checked; rerender(); }));
+  document.querySelectorAll('[data-t]').forEach(i => i.addEventListener('change', () => {
+    dr.tjanster = i.checked ? [...dr.tjanster, i.dataset.t] : dr.tjanster.filter(x => x !== i.dataset.t); rerender();
+  }));
+  $('#override')?.addEventListener('change', e => { dr.override = e.target.value; rerender(); });
+  $('#msg')?.addEventListener('input', e => { dr.meddelande = e.target.value; });
+  $('#regen')?.addEventListener('click', () => rerender(true));
+  $('#copy')?.addEventListener('click', async () => { await navigator.clipboard.writeText($('#msg').value); toast('Kopierat'); });
+  $('#mail')?.addEventListener('click', e => {
+    e.preventDefault();
+    location.href = `mailto:${encodeURIComponent(c.applicant.email)}?subject=${encodeURIComponent('Ditt ärende hos Vidare – ' + c.ref)}&body=${encodeURIComponent($('#msg').value)}`;
+  });
+
+  const patch = async (body, msg) => {
+    const upd = await api('/api/arenden/' + c.ref, { method: 'PATCH', body });
+    Object.assign(c, upd); if (msg) toast(msg); render();
+  };
+  $('#status').addEventListener('change', e => patch({ status: e.target.value }, 'Status ändrad'));
+  $('#deadline').addEventListener('change', e => patch({ case: { deadline: e.target.value } }, 'Frist uppdaterad'));
+  $('#save-assess').addEventListener('click', () => patch({ assessment: assessmentPayload(c), status: c.status === 'ny' ? 'bedomning' : undefined }, 'Bedömning sparad'));
+  $('#save-offer')?.addEventListener('click', () => {
+    const lvl = chosenLevel(c, dr);
+    if (!dr.tjanster.length) return toast('Välj minst en tjänst');
+    const std = dr.tjanster.reduce((s, id) => s + V.TJANSTER.find(t => t.id === id).pris, 0);
+    const total = dr.tjanster.reduce((s, id) => s + V.pris(id, lvl.id), 0);
+    patch({ assessment: assessmentPayload(c), offer: { tjanster: dr.tjanster, levelId: lvl.id, total, standardTotal: std, meddelande: dr.meddelande }, status: 'erbjudande' }, 'Erbjudande sparat');
+  });
+  $('#close-as')?.addEventListener('click', e => patch({ assessment: assessmentPayload(c), status: e.target.dataset.st }, 'Ärendet stängt'));
+  $('#add-note').addEventListener('click', () => { const t = $('#note').value.trim(); if (t) patch({ note: t }, 'Anteckning sparad'); });
+  $('#export').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }));
+    a.download = c.ref + '.json'; a.click();
+  });
+  $('#delete').addEventListener('click', async () => {
+    if (!confirm(`Radera ${c.ref} permanent? Detta kan inte ångras.`)) return;
+    await api('/api/arenden/' + c.ref, { method: 'DELETE' });
+    state.sel = null; state.draft = null; toast('Raderat'); reload();
+  });
+}
+
+// ---------- Händelser ----------
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  state.filter = b.dataset.f; render();
+});
+$('#search').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('#list').addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (!it) return;
+  state.sel = it.dataset.ref; state.draft = null; render();
+});
+
+start();

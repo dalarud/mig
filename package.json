@@ -1,0 +1,11 @@
+{
+  "name": "vidare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vidare – vägledning i migrations-, visum- och medborgarskapsärenden. Publik sida, ansökningsformulär och baksida för bedömning.",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node scripts/demodata.js"
+  },
+  "engines": { "node": ">=20" }
+}
