@@ -64,7 +64,10 @@
   }
   const grant = (c, hours) => { const k = rnd(18); c.uploadGrant = { key: k, until: Date.now() + hours * 3600e3 }; return k; };
   const grantOk = (c, k) => c.uploadGrant && c.uploadGrant.key === k && c.uploadGrant.until > Date.now();
-  const view = c => { const { uploadGrant, ...r } = c; return { ...r, uploadOpenUntil: uploadGrant && uploadGrant.until > Date.now() ? uploadGrant.until : null }; };
+  const view = c => { const { uploadGrant, offerGrant, ...r } = c; return { ...r, uploadOpenUntil: uploadGrant && uploadGrant.until > Date.now() ? uploadGrant.until : null, offerOpenUntil: offerGrant && offerGrant.until > Date.now() ? offerGrant.until : null }; };
+  const offerView = c => { const o = c.offer; return { ref: c.ref, fornamn: c.applicant.name.split(' ')[0], rader: o.rader, lista: o.lista, nivaRabatt: o.nivaRabatt, paket: o.paket, total: o.total, rabatt: o.rabatt, rabattProcent: o.rabattProcent, gratis: o.gratis,
+    arbetsgivare: o.levelId === 'arbetsgivare', frist: c.case.deadline || '', skickat: o.sentAt, accepterat: o.acceptedAt || null, betalt: o.paidAt || null, betalsatt: o.gratis ? 'ingen' : 'kort', status: o.paidAt ? 'betalt' : o.acceptedAt ? 'accepterat' : 'skickat' }; };
+  const activate = (c, text) => { const at = new Date().toISOString(); if (['ny', 'bedomning', 'erbjudande'].includes(c.status)) { c.log.push({ at, text: `Status: ${c.status} → aktiv` }); c.status = 'aktiv'; } c.log.push({ at, text }); c.updatedAt = at; };
 
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const hdr = (opts, n) => { const h = opts.headers || {}; return h instanceof Headers ? h.get(n) : h[n] || h[n.toLowerCase()] || ''; };
@@ -103,20 +106,48 @@
       c.files.push(f); c.log.push({ at: f.at, text: `Dokument uppladdat: ${f.kind} (${f.name})` }); c.updatedAt = f.at; save();
       return json(201, f);
     }
+    const om = path.match(/^\/api\/erbjudande\/(V-\d{4}-[0-9A-F]{6})(\/acceptera|\/demo-betala)?$/);
+    if (om) {
+      const c = x.cases.find(k => k.ref === om[1]), g = c && c.offerGrant;
+      if (!c || !c.offer || !g || g.key !== hdr(opts, 'X-Offer-Key') || g.until < Date.now()) return json(403, { error: 'Länken gäller inte längre. Svara på mejlet så skickar jag en ny.' });
+      const o = c.offer, at = new Date().toISOString();
+      if (!om[2]) return json(200, offerView(c));
+      if (om[2] === '/demo-betala') { if (o.acceptedAt && !o.paidAt) { o.paidAt = at; o.betalsatt = 'demo'; activate(c, `Betalning mottagen – ${o.total} kr (simulerad i demon)`); save(); } return json(200, { offer: offerView(c) }); }
+      if (b.villkor !== true) return json(422, { error: 'Du behöver godkänna villkoren.' });
+      if (!o.gratis && b.starta !== true) return json(422, { error: 'Bekräfta att arbetet får börja direkt.' });
+      if (!o.acceptedAt) { o.acceptedAt = at; c.log.push({ at, text: o.gratis ? 'Upplägget accepterat av den sökande (kostnadsfritt)' : 'Erbjudandet accepterat av den sökande – samtycke till att arbetet börjar direkt' }); }
+      if (o.gratis) { activate(c, 'Uppdraget har startat'); save(); return json(200, { offer: offerView(c) }); }
+      save(); return json(200, { offer: offerView(c), demo: true });
+    }
     if (m === 'POST' && path === '/api/login') {
       if ((b.password || '') !== 'demo') return json(401, { error: 'Fel lösenord. I demon är lösenordet: demo' });
       try { sessionStorage.setItem(SKEY, '1'); } catch {} return json(200, { ok: true });
     }
     if (m === 'POST' && path === '/api/logout') { try { sessionStorage.removeItem(SKEY); } catch {} return json(200, { ok: true }); }
     if (!authed()) return json(401, { error: 'Inte inloggad' });
-    if (path === '/api/session') return json(200, { ok: true });
+    if (path === '/api/session') return json(200, { ok: true, mail: false, pay: 'stripe' });
     if (path === '/api/arenden') return json(200, { cases: x.cases.map(view), settings: x.settings });
     if (path === '/api/installningar') { x.settings.freeCasesPerMonth = Math.max(0, Math.min(50, +b.freeCasesPerMonth || 0)); save(); return json(200, { settings: x.settings }); }
 
-    const fm = path.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering)$/);
+    const fm = path.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering|erbjudande|betald)$/);
     if (fm) {
       const c = x.cases.find(k => k.ref === fm[1]);
       if (!c) return json(404, { error: 'Ärendet finns inte' });
+      if (fm[2] === 'erbjudande') {
+        if (!c.offer || !c.offer.rader || !c.offer.rader.length) return json(409, { error: 'Spara ett erbjudande med minst en tjänst först.' });
+        if (c.offer.acceptedAt) return json(409, { error: 'Erbjudandet är redan accepterat.' });
+        const key = rnd(18), at = new Date().toISOString();
+        c.offerGrant = { key, until: Date.now() + 30 * 864e5 }; c.offer.sentAt = at;
+        const link = new URL(`../erbjudande/index.html#${c.ref}.${key}`, new URL(ADMIN, location.href)).href;
+        const text = String(b.meddelande || c.offer.meddelande || '').replace(/\{LÄNK\}/g, link);
+        if (c.status !== 'erbjudande') c.log.push({ at, text: `Status: ${c.status} → erbjudande` });
+        c.status = 'erbjudande'; c.log.push({ at, text: `Erbjudande klart att skicka – ${c.offer.total} kr` }); c.updatedAt = at; save();
+        return json(200, { case: view(c), link, text, mailed: false, until: c.offerGrant.until });
+      }
+      if (fm[2] === 'betald') {
+        const at = new Date().toISOString(); c.offer.acceptedAt = c.offer.acceptedAt || at; c.offer.paidAt = at; c.offer.betalsatt = 'manuell';
+        activate(c, `Betalning registrerad manuellt – ${c.offer.total} kr`); save(); return json(200, view(c));
+      }
       if (fm[2] === 'komplettering') {
         const key = grant(c, 14 * 24); c.log.push({ at: new Date().toISOString(), text: 'Kompletteringslänk skapad (gäller 14 dagar)' }); save();
         return json(200, { key, until: c.uploadGrant.until });
@@ -143,7 +174,13 @@
     const now = new Date().toISOString();
     if (b.status && b.status !== c.status) { c.log.push({ at: now, text: `Status: ${c.status} → ${b.status}` }); c.status = b.status; }
     if (b.assessment) { c.assessment = { ...b.assessment, at: now }; c.log.push({ at: now, text: `Bedömning sparad – ${b.assessment.levelLabel || ''}` }); }
-    if (b.offer) { c.offer = { ...b.offer, at: now }; c.log.push({ at: now, text: `Erbjudande upprättat – ${b.offer.total} kr` }); }
+    if (b.offer) {
+      if (c.offer && c.offer.acceptedAt) return json(409, { error: 'Erbjudandet är redan accepterat och kan inte ändras.' });
+      const V = window.VIDARE, tj = (b.offer.tjanster || []).filter(id => V.TJANSTER.some(t => t.id === id)), lvl = V.NIVAER.some(n => n.id === b.offer.levelId) ? b.offer.levelId : 'standard';
+      const o = V.offert(tj, lvl);
+      c.offer = { tjanster: tj, levelId: lvl, ...o, standardTotal: o.lista, meddelande: String(b.offer.meddelande || '').slice(0, 20000), at: now }; delete c.offerGrant;
+      c.log.push({ at: now, text: `Erbjudande upprättat – ${o.total} kr (ordinarie ${o.lista} kr)` });
+    }
     if (b.note) { c.notes.push({ at: now, text: String(b.note).slice(0, 5000) }); c.log.push({ at: now, text: 'Anteckning tillagd' }); }
     if (b.case && b.case.deadline !== undefined) c.case.deadline = b.case.deadline;
     c.updatedAt = now; save(); return json(200, view(c));
@@ -153,7 +190,7 @@
   addEventListener('DOMContentLoaded', () => {
     const el = document.createElement('div');
     el.className = 'demo-bar';
-    el.innerHTML = 'Demoversion. Ansökningar och dokument sparas bara i din egen webbläsare och skickas inte till någon. <a href="DEMO_ADMIN">Öppna baksidan</a> (lösenord: demo)';
+    el.innerHTML = 'Demoversion. Ansökningar och dokument sparas bara i din egen webbläsare, inget skickas och betalningar är simulerade. <a href="DEMO_ADMIN">Öppna baksidan</a> (lösenord: demo)';
     document.body.prepend(el);
   });
 })();

@@ -134,6 +134,101 @@
   }
 
 
+  // ---------- Erbjudande: pris med synliga rabatter ----------
+  // Ordinarie pris = prislistan på webbplatsen (det högsta en privatperson betalar).
+  // Rabatterna är verkliga: behovsprövad rabatt utifrån prisnivån, och paketrabatt
+  // när två eller fler betalda tjänster köps tillsammans (står i den publika prislistan).
+  const PAKETRABATT = 0.15;
+  const r50 = v => Math.round(v / 50) * 50;
+  function offert(tjanster = [], nivaId = 'standard') {
+    const niva = NIVAER.find(n => n.id === nivaId) || NIVAER.find(n => n.id === 'standard');
+    const rader = tjanster.map(id => TJANSTER.find(t => t.id === id)).filter(t => t && !t.alltidGratis)
+      .map(t => ({ id: t.id, namn: t.namn, kort: t.kort, tid: t.tid, lista: niva.id === 'arbetsgivare' ? pris(t.id, 'arbetsgivare') : t.pris, pris: pris(t.id, niva.id) }));
+    const lista = rader.reduce((s, r) => s + r.lista, 0);
+    const efterNiva = rader.reduce((s, r) => s + r.pris, 0);
+    const paket = rader.length >= 2 && efterNiva > 0 ? efterNiva - r50(efterNiva * (1 - PAKETRABATT)) : 0;
+    const total = efterNiva - paket;
+    const nivaRabatt = Math.max(0, lista - efterNiva);
+    const rabatt = lista - total;
+    return { niva: { id: niva.id, namn: niva.namn }, rader, lista, nivaRabatt, paket, total, rabatt, rabattProcent: lista ? Math.round(rabatt / lista * 100) : 0, gratis: total === 0 };
+  }
+
+  // ---------- Förstabedömning: genereras enbart från ansökan ----------
+  // Samma uppgifter ger alltid samma förslag. Varje poäng har en skriven regel,
+  // så att bedömningen går att förklara och ompröva.
+  const EFTER_BESLUT = ['beslut', 'overklagat', 'laga-kraft'];
+  const SKYDD = /\b(asyl\w*|skyddsstatus|flykting\w*|utvisning\w*|avvisning\w*|förvar|verkställighet\w*|tidsbegränsat skydd)\b/iu;
+  function dagarKvar(datum, idag = new Date()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || '')) return null;
+    const [y, m, d] = datum.split('-').map(Number);
+    const t = new Date(idag.getFullYear(), idag.getMonth(), idag.getDate());
+    return Math.round((new Date(y, m - 1, d) - t) / 864e5);
+  }
+  function forstaBedomning(c, idag = new Date()) {
+    const k = c.case || {}, e = c.economy || {}, a = c.applicant || {};
+    const poang = {}, skal = {}, varningar = [];
+    const efter = EFTER_BESLUT.includes(k.stage);
+    const dagar = dagarKvar(k.deadline, idag);
+    const sprak = !!a.language && !/svensk|engelsk|swedish|english/i.test(a.language);
+    const ombud = ['offentligt', 'annat'].includes(k.hasCounsel);
+
+    // Brådska
+    if (dagar === null) {
+      const vantat = k.stage === 'vantar' && k.appliedDate ? -dagarKvar(k.appliedDate, idag) : 0;
+      poang.bradska = vantat >= 183 ? 1 : 0;
+      skal.bradska = vantat >= 183 ? 'Ingen frist, men väntan är över sex månader.' : 'Ingen frist angiven.';
+    } else if (dagar < 0) { poang.bradska = 2; skal.bradska = 'Fristen har passerat – andra vägar behöver prövas snabbt.'; }
+    else if (dagar < 7) { poang.bradska = 3; skal.bradska = `${dagar} dagar kvar till fristen.`; }
+    else if (dagar <= 21) { poang.bradska = 2; skal.bradska = `${dagar} dagar kvar till fristen.`; }
+    else { poang.bradska = 1; skal.bradska = `${dagar} dagar kvar till fristen.`; }
+
+    // Konsekvens: vad ärendet gäller och om ett beslut redan har fattats
+    const KONS = { familj: [2, 3, 'familjen kan splittras'], 'avslag-ut': [2, 3, 'rätten att stanna står på spel'], forlangning: [2, 3, 'rätten att stanna står på spel'],
+      arbetstillstand: [2, 2, 'försörjning och arbete påverkas'], studier: [2, 2, 'studierna påverkas'], overklagande: [2, 2, 'ett beslut ska prövas'],
+      annat: [1, 2, 'oklart vad som står på spel'], medborgarskap: [1, 1, 'personen har redan rätt att bo kvar'], visum: [1, 1, 'gäller ett besök'] };
+    const [fore, eft, txt] = KONS[k.type] || KONS.annat;
+    poang.konsekvens = efter ? eft : fore;
+    skal.konsekvens = `${efter ? 'Beslut finns' : 'Inget beslut ännu'} – ${txt}.`;
+
+    // Sårbarhet
+    const barn = (Number(e.householdChildren) || 0) > 0 || (e.factors || []).includes('barn');
+    const svarigheter = ['kris', 'ingenratt', 'skulder'].filter(f => (e.factors || []).includes(f));
+    const sp = (barn ? 2 : 0) + svarigheter.length + (sprak ? 1 : 0);
+    poang.sarbarhet = Math.min(3, sp);
+    skal.sarbarhet = sp ? [barn && 'barn i hushållet', svarigheter.length && `${svarigheter.length} ekonomisk/social påfrestning`, sprak && 'föredrar annat språk än svenska/engelska'].filter(Boolean).join(', ').replace(/^./, x => x.toUpperCase()) + '.' : 'Inga särskilda omständigheter angivna.';
+
+    // Komplexitet: skedet
+    const KOMP = { 'fore-ansokan': [1, 'Ansökan förbereds.'], vantar: [1, 'Ärendet handläggs.'], beslut: [2, 'Ett beslut ska analyseras och bemötas.'], overklagat: [2, 'Ärendet ligger i domstol.'], 'laga-kraft': [3, 'Beslutet gäller – det krävs nya omständigheter.'] };
+    [poang.komplexitet, skal.komplexitet] = KOMP[k.stage] || [1, 'Skede ej angivet.'];
+
+    // Påverkan: hur mycket hjälp kan ändra utfallet i detta skede
+    if (k.stage === 'fore-ansokan') { poang.paverkan = 3; skal.paverkan = 'Störst effekt: ansökan kan göras rätt från början.'; }
+    else if (k.stage === 'beslut' && (dagar === null || dagar >= 0)) { poang.paverkan = 3; skal.paverkan = 'Beslutet kan fortfarande överklagas.'; }
+    else if (k.stage === 'laga-kraft' || (k.stage === 'beslut' && dagar < 0)) { poang.paverkan = 1; skal.paverkan = 'Beslutet går inte längre att överklaga.'; }
+    else { poang.paverkan = 2; skal.paverkan = 'Det finns konkreta steg att ta i det här skedet.'; }
+
+    // Annat stöd
+    if (ombud) { poang.stod = 0; skal.stod = k.hasCounsel === 'offentligt' ? 'Har offentligt biträde.' : 'Har advokat eller annat ombud.'; }
+    else { poang.stod = sprak ? 3 : 2; skal.stod = sprak ? 'Inget ombud och språkhinder.' : 'Inget ombud angivet.'; }
+
+    // Betalningsförmåga
+    const fb = foreslaBand(e.incomeBand, e.factors || [], e.payer);
+
+    // Tjänster utifrån skedet
+    let tjanster;
+    if (k.stage === 'fore-ansokan') tjanster = ['granskning'];
+    else if (k.stage === 'beslut') tjanster = dagar === null || dagar >= 0 ? ['beslut', 'overklagande'] : ['beslut'];
+    else if (k.stage === 'overklagat') tjanster = ['yttrande'];
+    else if (k.stage === 'laga-kraft') tjanster = ['beslut'];
+    else tjanster = ['samtal'];
+
+    if (SKYDD.test(k.description || '')) varningar.push(`Ansökan nämner "${(k.description.match(SKYDD) || [''])[0]}". Kontrollera om offentligt biträde gäller innan du erbjuder hjälp.`);
+    if (e.requestFree) varningar.push('Personen ber om kostnadsfri prövning' + (e.freeReason ? `: "${String(e.freeReason).slice(0, 160)}"` : '.'));
+    if (!e.incomeBand && e.payer !== 'arbetsgivare') varningar.push('Personen har inte angett sin ekonomiska marginal. Förslaget utgår från band C.');
+
+    return { poang, skal, band: fb.band, bandMotivering: fb.motivering, tjanster, varningar };
+  }
+
   // ---------- Dokument: vad som behövs för ett ärende ----------
   // Används både i ansökan (checklista att ladda upp mot) och på baksidan
   // (vad som har kommit in och vad som saknas).
@@ -184,5 +279,5 @@
 
   const kr = v => new Intl.NumberFormat('sv-SE').format(v) + ' kr';
 
-  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, FAKTORER, foreslaBand, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva, DOK, dokumentFor };
+  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, FAKTORER, foreslaBand, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva, DOK, dokumentFor, PAKETRABATT, offert, forstaBedomning, dagarKvar };
 })(typeof window !== 'undefined' ? window : globalThis);

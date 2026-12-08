@@ -575,3 +575,39 @@ textarea { min-height: 150px; resize: vertical; }
 .prose .lead { font-size: 1.15rem; color: var(--ink-2); }
 .prose h3 { font-size: 1.25rem; margin: 30px 0 6px; }
 .prose p { max-width: 68ch; }
+
+/* Erbjudandesidan */
+.offer-wrap { max-width: 820px; }
+.offer-sheet { padding: 44px 48px; }
+.offer-h { font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.05; margin: 0 0 14px; text-wrap: balance; }
+.offer-sheet .lead { font-size: 1.1rem; color: var(--ink-2); max-width: 60ch; }
+.offer-table { width: 100%; border-collapse: collapse; margin: 28px 0 0; }
+.offer-table th { text-align: left; font: .78rem var(--mono); color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 8px 0; font-weight: 400; }
+.offer-table td { padding: 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.offer-table td span { display: block; font-size: .88rem; color: var(--ink-2); margin-top: 3px; max-width: 46ch; }
+.offer-table td i { font-style: normal; font: .76rem var(--mono); color: var(--muted); white-space: nowrap; }
+.offer-table .num { text-align: right; white-space: nowrap; padding-left: 18px; }
+.offer-table s { color: var(--muted); }
+.offer-sum { margin: 18px 0 0 auto; max-width: 380px; }
+.offer-sum div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+.offer-sum dt { color: var(--ink-2); }
+.offer-sum dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.offer-sum .minus dd { color: var(--pen-dark); }
+.offer-sum .total { border-top: 1.5px solid var(--ink); margin-top: 6px; padding-top: 10px; font-weight: 600; font-size: 1.15rem; }
+.saving { margin: 22px 0 0; font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; }
+.saving b { font-weight: 400; background: linear-gradient(transparent 55%, var(--mark) 55%); }
+.offer-terms { margin-top: 34px; border-top: 1px solid var(--ink); padding: 8px 0 0; }
+.offer-terms h2 { font-size: 1.25rem; margin: 18px 0 6px; }
+.offer-terms ol, .offer-terms ul { padding-left: 20px; margin: 0; }
+.offer-terms li { margin: 6px 0; }
+.offer-accept { margin-top: 28px; border: 1.5px solid var(--ink); padding: 22px; }
+.offer-accept .btn { margin-top: 6px; }
+.offer-done { margin-top: 28px; border: 1.5px solid var(--ink); padding: 22px; background: var(--wash); }
+.offer-done h2 { font-size: 1.6rem; margin: 0 0 8px; }
+@media (max-width: 720px) {
+  .offer-sheet { padding: 26px 20px; }
+  .offer-table td span { display: none; }
+  .offer-table .num { padding-left: 8px; font-size: .92rem; }
+  .offer-table th { font-size: .7rem; }
+  .offer-sum { max-width: none; }
+}

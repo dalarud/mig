@@ -25,6 +25,46 @@ const SESSION_HOURS = 8;
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // sätts när servern ligger bakom Caddy
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 
+// Affärsmodellen delas med webbläsaren: priser räknas alltid om här på servern.
+require('./public/modell.js');
+const V = globalThis.VIDARE;
+
+// ---------- Betalning (Stripe, valfritt) ----------
+const STRIPE = { key: process.env.STRIPE_SECRET_KEY || '', hook: process.env.STRIPE_WEBHOOK_SECRET || '', api: process.env.STRIPE_API_URL || 'https://api.stripe.com' };
+const payOn = () => !!(STRIPE.key && STRIPE.hook);
+function form(obj, prefix = '', out = []) {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (v && typeof v === 'object') form(v, key, out); else if (v !== undefined) out.push(encodeURIComponent(key) + '=' + encodeURIComponent(v));
+  }
+  return out.join('&');
+}
+async function stripeCheckout(c, link) {
+  const o = c.offer;
+  const body = form({
+    mode: 'payment', locale: 'sv', client_reference_id: c.ref, customer_email: c.applicant.email,
+    success_url: link, cancel_url: link,
+    metadata: { ref: c.ref }, payment_intent_data: { metadata: { ref: c.ref }, description: `Vidare ${c.ref}` },
+    line_items: { 0: { quantity: 1, price_data: { currency: 'sek', unit_amount: o.total * 100,
+      product_data: { name: `Vägledning ${c.ref}`, description: o.rader.map(r => r.namn).join(', ') } } } },
+  });
+  const r = await fetch(STRIPE.api + '/v1/checkout/sessions', {
+    method: 'POST', body, signal: AbortSignal.timeout(15000),
+    headers: { Authorization: 'Bearer ' + STRIPE.key, 'Content-Type': 'application/x-www-form-urlencoded' },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) { console.error('Stripe:', r.status, JSON.stringify(j).slice(0, 300)); throw new Error('Betalningen kunde inte startas'); }
+  return j;
+}
+function stripeVerify(raw, header) {
+  const parts = Object.fromEntries(String(header || '').split(',').map(x => x.split('=')).filter(x => x.length === 2).map(([k, v]) => [k.trim(), v]));
+  const sigs = String(header || '').split(',').filter(x => x.trim().startsWith('v1=')).map(x => x.trim().slice(3));
+  const t = Number(parts.t);
+  if (!t || Math.abs(Date.now() / 1000 - t) > 300 || !sigs.length) return false;
+  const exp = crypto.createHmac('sha256', STRIPE.hook).update(`${t}.${raw}`).digest('hex');
+  return sigs.some(sg => sg.length === exp.length && crypto.timingSafeEqual(Buffer.from(sg), Buffer.from(exp)));
+}
+
 // ---------- E-post (Brevo, valfritt) ----------
 const MAIL = {
   key: process.env.BREVO_API_KEY || '',
@@ -62,8 +102,16 @@ function notifyOwner(ref, delayMs, kind) {
       const d = Math.round((new Date(c.case.deadline + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
       frist = d < 0 ? '\nFristen har passerat.' : `\nFrist: ${c.case.deadline} (${d} dagar kvar).`;
     }
-    const subject = kind === 'ny' ? `Ny ansökan ${ref}${c.case.deadline ? ' · frist ' + c.case.deadline : ''}` : `Nya dokument i ${ref}`;
-    const text = (kind === 'ny' ? `En ny ansökan har kommit in.\n\nReferens: ${ref}\nTyp: ${TYPNAMN[c.case.type] || c.case.type}${frist}\nDokument: ${n}` : `Det har kommit in nya dokument i ${ref}. Ärendet har nu ${n} dokument.`)
+    const SUBJ = { ny: `Ny ansökan ${ref}${c.case.deadline ? ' · frist ' + c.case.deadline : ''}`, dok: `Nya dokument i ${ref}`,
+      accepterat: `${ref} har accepterat kostnadsfri hjälp`, faktura: `${ref} har accepterat – skicka faktura`, betalt: `${ref} har betalat` };
+    const BODY = {
+      ny: `En ny ansökan har kommit in.\n\nReferens: ${ref}\nTyp: ${TYPNAMN[c.case.type] || c.case.type}${frist}\nDokument: ${n}`,
+      dok: `Det har kommit in nya dokument i ${ref}. Ärendet har nu ${n} dokument.`,
+      accepterat: `Den sökande har accepterat upplägget i ${ref}. Ärendet är nu aktivt.${frist}`,
+      faktura: `Den sökande har accepterat erbjudandet i ${ref} (${c.offer && c.offer.total} kr). Betalning via Stripe är inte påslagen, så skicka en faktura. Ärendet är nu aktivt.${frist}`,
+      betalt: `Betalningen för ${ref} (${c.offer && c.offer.total} kr) har kommit in. Ärendet är nu aktivt.${frist}`,
+    };
+    const subject = SUBJ[kind], text = BODY[kind]
       + `\n\nÖppna baksidan: ${SITE_URL || ''}/admin/\n\n(Av hänsyn till de sökandes integritet innehåller det här mejlet inga personuppgifter.)`;
     mail(MAIL.notify, subject, text);
   }, delayMs));
@@ -212,8 +260,26 @@ function grantOk(c, t) {
 const caseDir = ref => path.join(FILE_DIR, ref);
 // Det som baksidan får se av ett ärende (utan nyckel-hashar)
 function view(c) {
-  const { uploadGrant, ...rest } = c;
-  return { ...rest, files: (c.files || []).map(publicFile), uploadOpenUntil: uploadGrant && uploadGrant.until > Date.now() ? uploadGrant.until : null };
+  const { uploadGrant, offerGrant, ...rest } = c;
+  return { ...rest, files: (c.files || []).map(publicFile), uploadOpenUntil: uploadGrant && uploadGrant.until > Date.now() ? uploadGrant.until : null,
+    offerOpenUntil: offerGrant && offerGrant.until > Date.now() ? offerGrant.until : null };
+}
+// Erbjudandet som den sökande ser – inga interna bedömningar
+function offerView(c) {
+  const o = c.offer;
+  return { ref: c.ref, fornamn: c.applicant.name.split(' ')[0], rader: o.rader.map(r => ({ namn: r.namn, kort: r.kort, tid: r.tid, lista: r.lista, pris: r.pris })),
+    lista: o.lista, nivaRabatt: o.nivaRabatt, paket: o.paket, total: o.total, rabatt: o.rabatt, rabattProcent: o.rabattProcent, gratis: o.gratis,
+    arbetsgivare: o.levelId === 'arbetsgivare', frist: c.case.deadline || '', skickat: o.sentAt, accepterat: o.acceptedAt || null, betalt: o.paidAt || null,
+    betalsatt: o.gratis ? 'ingen' : payOn() ? 'kort' : 'faktura', status: o.paidAt ? 'betalt' : o.acceptedAt ? 'accepterat' : 'skickat' };
+}
+function offerKey(c, t) {
+  const g = c.offerGrant;
+  return !!(g && t && g.until > Date.now() && safeEqual(g.hash, hashToken(t)));
+}
+function activate(c, text) {
+  const at = new Date().toISOString();
+  if (['ny', 'bedomning', 'erbjudande'].includes(c.status)) { c.log.push({ at, text: `Status: ${c.status} → aktiv` }); c.status = 'aktiv'; }
+  c.log.push({ at, text }); c.updatedAt = at;
 }
 const publicFile = f => ({ id: f.id, name: f.name, kind: f.kind, mime: f.mime, size: f.size, at: f.at, by: f.by });
 
@@ -295,6 +361,59 @@ async function api(req, res, url) {
     return send(res, 201, publicFile(f));
   }
 
+  // Publik: erbjudandet (kräver personlig nyckel från länken)
+  const om = url.pathname.match(/^\/api\/erbjudande\/(V-\d{4}-[0-9A-F]{6})(\/acceptera)?$/);
+  if (om) {
+    const c = db.cases.find(x => x.ref === om[1]);
+    if (!c || !c.offer || !offerKey(c, req.headers['x-offer-key'])) return send(res, 403, { error: 'Länken gäller inte längre. Svara på mejlet så skickar jag en ny.' });
+    if (req.method === 'GET' && !om[2]) return send(res, 200, offerView(c));
+    if (req.method !== 'POST' || !om[2]) return send(res, 405, { error: 'Metoden stöds inte' });
+    let b; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
+    if (b.villkor !== true) return send(res, 422, { error: 'Du behöver godkänna villkoren.' });
+    if (!c.offer.gratis && b.starta !== true) return send(res, 422, { error: 'Bekräfta att arbetet får börja direkt.' });
+    const o = c.offer, at = new Date().toISOString();
+    if (o.paidAt) return send(res, 200, { offer: offerView(c) });
+    if (!o.acceptedAt) {
+      o.acceptedAt = at; o.consentStart = !o.gratis;
+      c.log.push({ at, text: o.gratis ? 'Upplägget accepterat av den sökande (kostnadsfritt)' : 'Erbjudandet accepterat av den sökande' + (o.gratis ? '' : ' – samtycke till att arbetet börjar direkt') });
+    }
+    if (o.gratis) {
+      activate(c, 'Uppdraget har startat'); save();
+      notifyOwner(c.ref, 1000, 'accepterat');
+      return send(res, 200, { offer: offerView(c) });
+    }
+    if (!payOn()) {
+      o.betalsatt = 'faktura'; activate(c, `Faktura ska skickas – ${o.total} kr`); save();
+      notifyOwner(c.ref, 1000, 'faktura');
+      return send(res, 200, { offer: offerView(c) });
+    }
+    save();
+    try {
+      const link = `${SITE_URL}/erbjudande/#${c.ref}.${req.headers['x-offer-key']}`;
+      const ss = await stripeCheckout(c, link);
+      o.stripeSession = ss.id; save();
+      return send(res, 200, { offer: offerView(c), betala: ss.url });
+    } catch (e) { return send(res, 502, { error: e.message + '. Försök igen om en stund.' }); }
+  }
+
+  // Stripe meddelar att en betalning är klar
+  if (route === 'POST /api/stripe/webhook') {
+    if (!payOn()) return send(res, 404, { error: 'Betalning är inte påslagen' });
+    let raw; try { raw = (await readRaw(req, 1_000_000)).toString('utf8'); } catch { return send(res, 400, { error: 'För stor' }); }
+    if (!stripeVerify(raw, req.headers['stripe-signature'])) return send(res, 400, { error: 'Ogiltig signatur' });
+    let ev; try { ev = JSON.parse(raw); } catch { return send(res, 400, { error: 'Ogiltig JSON' }); }
+    if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(ev.type)) {
+      const ss = ev.data && ev.data.object || {};
+      const c = db.cases.find(x => x.ref === (ss.metadata && ss.metadata.ref));
+      if (c && c.offer && ss.payment_status === 'paid' && !c.offer.paidAt && ss.amount_total === c.offer.total * 100 && ss.currency === 'sek') {
+        c.offer.paidAt = new Date().toISOString(); c.offer.betalsatt = 'stripe'; c.offer.stripeSession = ss.id;
+        activate(c, `Betalning mottagen – ${c.offer.total} kr`); save();
+        notifyOwner(c.ref, 1000, 'betalt');
+      }
+    }
+    return send(res, 200, { received: true });
+  }
+
   // Inloggning
   if (route === 'POST /api/login') {
     const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
@@ -320,7 +439,7 @@ async function api(req, res, url) {
   // Allt nedan kräver inloggning
   if (!authed(req)) return send(res, 401, { error: 'Inte inloggad' });
 
-  if (route === 'GET /api/session') return send(res, 200, { ok: true, mail: mailOn() });
+  if (route === 'GET /api/session') return send(res, 200, { ok: true, mail: mailOn(), pay: payOn() ? 'stripe' : 'faktura' });
   if (route === 'GET /api/arenden') return send(res, 200, { cases: db.cases.map(view), settings: db.settings });
   if (route === 'PUT /api/installningar') {
     const b = await readBody(req).catch(() => ({}));
@@ -328,10 +447,38 @@ async function api(req, res, url) {
     save(); return send(res, 200, { settings: db.settings });
   }
 
-  const fm = url.pathname.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering|mejla)$/);
+  const fm = url.pathname.match(/^\/api\/arenden\/(V-\d{4}-[0-9A-F]{6})\/(filer\/([0-9a-f]{16})|komplettering|mejla|erbjudande|betald)$/);
   if (fm) {
     const c = db.cases.find(x => x.ref === fm[1]);
     if (!c) return send(res, 404, { error: 'Ärendet finns inte' });
+    if (fm[2] === 'erbjudande' && req.method === 'POST') {
+      if (!c.offer || !c.offer.rader || !c.offer.rader.length) return send(res, 409, { error: 'Spara ett erbjudande med minst en tjänst först.' });
+      if (c.offer.acceptedAt) return send(res, 409, { error: 'Erbjudandet är redan accepterat.' });
+      let b; try { b = await readBody(req, 100_000); } catch { b = {}; }
+      const t = crypto.randomBytes(24).toString('base64url');
+      c.offerGrant = { hash: hashToken(t), until: Date.now() + 30 * 864e5 };
+      const at = new Date().toISOString();
+      c.offer.sentAt = at;
+      const link = `${SITE_URL}/erbjudande/#${c.ref}.${t}`;
+      const text = str(b.meddelande || c.offer.meddelande, 20000).replace(/\{LÄNK\}/g, link);
+      let mailed = false;
+      if (b.mejla && mailOn()) {
+        mailed = await mail(c.applicant.email, c.offer.gratis ? `Erbjudande om kostnadsfri hjälp (${c.ref})` : `Ditt erbjudande från Vidare (${c.ref})`, text);
+        if (!mailed) return send(res, 502, { error: 'E-posttjänsten svarade inte. Försök igen eller kopiera texten.' });
+        c.mail = c.mail || []; c.mail.push({ at, subject: 'Erbjudande', text });
+      }
+      if (c.status !== 'aktiv') { if (c.status !== 'erbjudande') c.log.push({ at, text: `Status: ${c.status} → erbjudande` }); c.status = 'erbjudande'; }
+      c.log.push({ at, text: `Erbjudande ${mailed ? 'skickat med e-post' : 'klart att skicka'} – ${c.offer.total} kr` });
+      c.updatedAt = at; save();
+      return send(res, 200, { case: view(c), link, text, mailed, until: c.offerGrant.until });
+    }
+    if (fm[2] === 'betald' && req.method === 'POST') {
+      if (!c.offer) return send(res, 409, { error: 'Det finns inget erbjudande.' });
+      const at = new Date().toISOString();
+      c.offer.acceptedAt = c.offer.acceptedAt || at; c.offer.paidAt = at; c.offer.betalsatt = 'manuell';
+      activate(c, `Betalning registrerad manuellt – ${c.offer.total} kr`); save();
+      return send(res, 200, view(c));
+    }
     if (fm[2] === 'mejla' && req.method === 'POST') {
       if (!mailOn()) return send(res, 503, { error: 'E-post är inte inställd på servern.' });
       let b; try { b = await readBody(req, 100_000); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
@@ -387,8 +534,13 @@ async function api(req, res, url) {
         c.log.push({ at: now, text: `Bedömning sparad – ${b.assessment.levelLabel || ''}` });
       }
       if (b.offer && typeof b.offer === 'object') {
-        c.offer = { ...b.offer, at: now };
-        c.log.push({ at: now, text: `Erbjudande upprättat – ${b.offer.total} kr` });
+        if (c.offer && c.offer.acceptedAt) return send(res, 409, { error: 'Erbjudandet är redan accepterat och kan inte ändras.' });
+        const tj = Array.isArray(b.offer.tjanster) ? b.offer.tjanster.filter(id => V.TJANSTER.some(t => t.id === id)) : [];
+        const lvl = V.NIVAER.some(n => n.id === b.offer.levelId) ? b.offer.levelId : 'standard';
+        const o = V.offert(tj, lvl);
+        c.offer = { tjanster: tj, levelId: lvl, ...o, standardTotal: o.lista, meddelande: str(b.offer.meddelande, 20000), at: now };
+        delete c.offerGrant;
+        c.log.push({ at: now, text: `Erbjudande upprättat – ${o.total} kr (ordinarie ${o.lista} kr)` });
       }
       if (b.note) { c.notes.push({ at: now, text: str(b.note, 5000) }); c.log.push({ at: now, text: 'Anteckning tillagd' }); }
       if (b.case && typeof b.case === 'object' && b.case.deadline !== undefined) c.case.deadline = str(b.case.deadline, 10);
@@ -410,5 +562,6 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`Vidare kör på port ${PORT}  –  baksida: /admin/`);
+  console.log(payOn() ? 'Betalning via Stripe är på' : 'Betalning via Stripe är av – accepterade erbjudanden faktureras');
   console.log(mailOn() ? `E-post är på (avisering till ${MAIL.notify ? 'angiven adress' : 'ingen – NOTIFY_TO saknas'})` : 'E-post är av (BREVO_API_KEY och MAIL_FROM saknas)');
 });

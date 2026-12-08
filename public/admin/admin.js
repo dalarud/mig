@@ -31,7 +31,7 @@ $('#login-form').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); showLogin(); });
 
 async function start() {
-  try { const j = await api('/api/session'); state.mail = !!j.mail; } catch { return showLogin(); }
+  try { const j = await api('/api/session'); state.mail = !!j.mail; state.pay = j.pay || 'faktura'; } catch { return showLogin(); }
   $('#login').hidden = true; $('#app').hidden = false;
   await reload();
 }
@@ -60,13 +60,13 @@ function freeThisMonth(exceptRef) {
 }
 function selfBand(c) { return V.foreslaBand(c.economy.incomeBand, c.economy.factors || [], c.economy.payer).band; }
 
+function firstDraft(c) {
+  const f = V.forstaBedomning(c);
+  return { poang: { ...f.poang }, band: f.band, sparrar: {}, override: '', tjanster: [...f.tjanster], meddelande: '' };
+}
 function defaultDraft(c) {
-  if (c.assessment) return JSON.parse(JSON.stringify({ poang: c.assessment.poang, band: c.assessment.band, sparrar: c.assessment.sparrar || {}, override: c.assessment.override || '', tjanster: c.offer?.tjanster || [], meddelande: c.offer?.meddelande || '' }));
-  const d = daysLeft(c);
-  const bradska = d === null ? 0 : d <= 7 ? 3 : d <= 21 ? 2 : 1;
-  const stod = ['offentligt', 'annat'].includes(c.case.hasCounsel) ? 0 : 2;
-  const tj = c.case.stage === 'beslut' ? ['beslut'] : c.case.stage === 'fore-ansokan' ? ['granskning'] : ['samtal'];
-  return { poang: { bradska, konsekvens: 1, sarbarhet: 0, komplexitet: 1, paverkan: 2, stod }, band: selfBand(c), sparrar: {}, override: '', tjanster: tj, meddelande: '' };
+  if (c.assessment) return JSON.parse(JSON.stringify({ poang: c.assessment.poang, band: c.assessment.band, sparrar: c.assessment.sparrar || {}, override: c.assessment.override || '', tjanster: c.offer?.tjanster || V.forstaBedomning(c).tjanster, meddelande: c.offer?.meddelande || '' }));
+  return firstDraft(c);
 }
 function suggestion(c, dr) {
   return V.foreslaNiva({ poang: dr.poang, band: dr.band, sparrar: dr.sparrar, friaDennaManad: freeThisMonth(c.ref), friKvot: state.settings.freeCasesPerMonth });
@@ -168,10 +168,7 @@ function renderDetail() {
       ${c.economy.requestFree ? `<div class="quote" style="margin-top:10px"><b>Ber om avgiftsfri prövning.</b> ${esc(c.economy.freeReason)}</div>` : ''}
     </div>
 
-    <div class="d-sec"><h3>Bedömning av behov</h3>
-      ${V.KRITERIER.map(k => `<div class="crit"><label>${k.namn}</label><div class="seg" data-k="${k.id}">
-        ${k.steg.map((t, i) => `<button type="button" data-v="${i}" class="${dr.poang[k.id] === i ? 'on' : ''}"><b>${i}</b>${esc(t)}</button>`).join('')}</div></div>`).join('')}
-    </div>
+    ${renderFirst(c, dr)}
     <div class="d-sec"><h3>Betalningsförmåga</h3>
       <div class="bands">${V.INKOMSTBAND.map(b => `<button type="button" data-b="${b.id}" class="${dr.band === b.id ? 'on' : ''} ${sb === b.id ? 'self' : ''}" title="${esc(b.text)}"><b>${b.id}</b>${esc(b.namn)}</button>`).join('')}</div>
       <p class="muted" style="font-size:.8rem;margin:8px 0 0">Understruken = förslag utifrån personens uppgifter och omständigheter. Justera om du vet mer.</p>
@@ -281,24 +278,58 @@ function armed(btn, label) {
   return false;
 }
 
+// ---------- Förstabedömning ----------
+function renderFirst(c, dr) {
+  const f = V.forstaBedomning(c);
+  const changed = V.KRITERIER.some(k => dr.poang[k.id] !== f.poang[k.id]) || dr.band !== f.band || dr.override || dr.tjanster.join() !== f.tjanster.join();
+  return `<div class="d-sec"><h3>Förstabedömning av behov</h3>
+    <div class="first"><p>Genererad enbart från uppgifterna i ansökan. Samma uppgifter ger alltid samma förslag. Understruket = förstabedömningen.</p>
+      ${changed ? '<p><b>Du har ändrat förslaget.</b> <button type="button" class="link" id="reset-first">Återställ till förstabedömningen</button></p>' : ''}
+      ${f.varningar.length ? `<ul class="warns">${f.varningar.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}</div>
+    ${V.KRITERIER.map(k => `<div class="crit"><label>${k.namn}<small>${esc(f.skal[k.id])}</small></label><div class="seg" data-k="${k.id}">
+      ${k.steg.map((t, i) => `<button type="button" data-v="${i}" class="${dr.poang[k.id] === i ? 'on' : ''} ${f.poang[k.id] === i ? 'auto' : ''}"><b>${i}</b>${esc(t)}</button>`).join('')}</div></div>`).join('')}
+  </div>`;
+}
+
+function offerStatus(c) {
+  const o = c.offer; if (!o || !o.sentAt) return '';
+  const s = o.paidAt ? `Betalt ${fmtDT(o.paidAt)}${o.betalsatt === 'manuell' ? ' (registrerat manuellt)' : ''}`
+    : o.acceptedAt ? `Accepterat ${fmtDT(o.acceptedAt)}${o.gratis ? ' – kostnadsfritt uppdrag' : o.betalsatt === 'faktura' ? ' – skicka faktura' : ' – väntar på betalning'}`
+    : `Skickat ${fmtDT(o.sentAt)}${c.offerOpenUntil ? `. Länken gäller till ${fmtDate(new Date(c.offerOpenUntil).toISOString())}` : '. Länken har slutat gälla'}`;
+  return `<div class="o-status ${o.paidAt || (o.acceptedAt && o.gratis) ? 'ok' : ''}"><b>${esc(s)}</b>
+    ${o.acceptedAt && !o.paidAt && !o.gratis ? '<button type="button" class="btn btn-ghost small" id="mark-paid">Markera som betald</button>' : ''}</div>`;
+}
+
 function renderOffer(c, dr, lvl) {
+  const locked = !!c.offer?.acceptedAt;
+  const o = locked ? c.offer : V.offert(dr.tjanster, lvl.id);
+  const lvlId = locked ? c.offer.levelId : lvl.id;
   const svcs = V.TJANSTER.filter(t => !t.alltidGratis);
-  const std = dr.tjanster.reduce((s, id) => s + (V.TJANSTER.find(t => t.id === id)?.pris || 0), 0);
-  const tot = dr.tjanster.reduce((s, id) => s + V.pris(id, lvl.id), 0);
-  if (!dr.meddelande) dr.meddelande = offerText(c, dr, lvl, tot, std);
-  return `<div class="d-sec"><h3>Erbjudande – ${esc(lvl.namn)}</h3>
-    <div class="offer-grid">${svcs.map(t => `<label class="svc-row"><input type="checkbox" data-t="${t.id}" ${dr.tjanster.includes(t.id) ? 'checked' : ''}>
+  if (!dr.meddelande) dr.meddelande = offerText(c, o, lvlId);
+  const row = (k, v, cls = '') => `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`;
+  const out = state.offerOut && state.offerOut.ref === c.ref ? state.offerOut : null;
+  return `<div class="d-sec"><h3>Erbjudande – ${esc((V.NIVAER.find(n => n.id === lvlId) || lvl).namn)}</h3>
+    ${offerStatus(c)}
+    <div class="offer-grid">${svcs.map(t => { const p = V.pris(t.id, lvlId), li = lvlId === 'arbetsgivare' ? p : t.pris; const on = (locked ? c.offer.tjanster : dr.tjanster).includes(t.id);
+      return `<label class="svc-row"><input type="checkbox" data-t="${t.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}>
       <span>${esc(t.namn)} <span class="muted" style="font-size:.8rem">· ${t.tid}</span></span>
-      ${lvl.andel !== 1 ? `<s>${V.kr(t.pris)}</s>` : '<span></span>'}<b>${V.kr(V.pris(t.id, lvl.id))}</b></label>`).join('')}</div>
-    <div class="total"><span>Att betala${lvl.andel < 1 && std ? ` <span class="muted">(standard ${V.kr(std)})</span>` : ''}</span><b>${V.kr(tot)}</b></div>
-    <div class="field" style="margin-top:16px"><label for="msg">Besked till personen</label>
-      <textarea id="msg" class="offer-text">${esc(dr.meddelande)}</textarea></div>
+      ${p < li ? `<s>${V.kr(li)}</s>` : '<span></span>'}<b>${V.kr(p)}</b></label>`; }).join('')}</div>
+    <dl class="o-sum">${row('Ordinarie pris', V.kr(o.lista))}${o.nivaRabatt ? row(lvlId === 'fri' ? 'Kostnadsfri hjälp' : 'Behovsprövad rabatt', '−' + V.kr(o.nivaRabatt), 'minus') : ''}${o.paket ? row(`Paketrabatt ${Math.round(V.PAKETRABATT * 100)} %`, '−' + V.kr(o.paket), 'minus') : ''}${row('Att betala', V.kr(o.total), 'tot')}</dl>
+    <p class="o-save">${o.gratis ? `Mottagaren får hjälp värd ${V.kr(o.lista)} utan kostnad och behöver bara acceptera upplägget.` : o.rabatt ? `Mottagaren sparar ${V.kr(o.rabatt)} (${o.rabattProcent} %) jämfört med prislistan.` : 'Ingen rabatt: en tjänst till ordinarie pris. Med två tjänster eller fler får mottagaren paketrabatt.'}</p>
+    ${locked ? '' : `<div class="field" style="margin-top:16px"><label for="msg">Meddelande till personen</label>
+      <textarea id="msg" class="offer-text">${esc(dr.meddelande)}</textarea>
+      <p class="muted" style="font-size:.8rem;margin:6px 0 0">{LÄNK} byts ut mot en personlig länk där personen ${o.gratis ? 'accepterar upplägget' : state.pay === 'stripe' ? 'accepterar och betalar via Stripe' : 'accepterar och sedan får en faktura (Stripe är inte påslaget)'}. Länken gäller i 30 dagar.</p></div>
     <div class="actions">
       <button class="btn btn-ghost small" id="regen">Skapa om text</button>
-      <button class="btn btn-ghost small" id="copy">Kopiera text</button>
-      ${state.mail ? '<button class="btn btn-primary small" id="send-offer">Skicka med e-post och markera som skickat</button>' : '<a class="btn btn-ghost small" id="mail" href="#">Öppna i e-post</a>'}
-      <button class="btn ${state.mail ? 'btn-ghost' : 'btn-primary'} small" id="save-offer">${state.mail ? 'Bara markera som skickat' : 'Spara & markera som skickat'}</button>
-    </div></div>`;
+      <button class="btn btn-ghost small" id="save-offer">Spara utkast</button>
+      ${state.mail ? '<button class="btn btn-primary small" id="send-offer">Skicka erbjudandet med e-post</button>' : ''}
+      <button class="btn ${state.mail ? 'btn-ghost' : 'btn-primary'} small" id="link-offer">${state.mail ? 'Skapa länk utan att mejla' : 'Skapa länk och meddelande'}</button>
+    </div>`}
+    ${out ? `<div class="o-out"><p>${out.mailed ? '<b>Skickat med e-post.</b> ' : ''}Personlig länk (visas bara nu):</p>
+      <input type="text" readonly value="${esc(out.link)}" id="o-link">
+      ${out.mailed ? '' : `<textarea readonly class="offer-text" id="o-text">${esc(out.text)}</textarea>`}
+      <div class="actions"><button class="btn btn-ghost small" id="o-copy">${out.mailed ? 'Kopiera länken' : 'Kopiera meddelandet'}</button><a class="btn btn-ghost small" href="${esc(out.link)}" target="_blank" rel="noopener">Öppna som mottagaren</a></div></div>` : ''}
+  </div>`;
 }
 
 function renderReferral(c, s) {
@@ -310,34 +341,34 @@ function renderReferral(c, s) {
     <button class="btn btn-primary small" id="close-as" data-st="${s.sparr.utfall}">Markera som ${s.sparr.utfall === 'avbojd' ? 'avböjd' : 'hänvisad'}</button></div></div>`;
 }
 
-function offerText(c, dr, lvl, tot, std) {
+function offerText(c, o, lvlId) {
   const first = c.applicant.name.split(' ')[0];
-  const rows = dr.tjanster.map(id => { const t = V.TJANSTER.find(x => x.id === id); return `  • ${t.namn} – ${V.kr(V.pris(id, lvl.id))}`; }).join('\n');
-  const intro = lvl.id === 'fri'
-    ? 'Jag har bedömt ditt ärende och kan hjälpa dig utan kostnad. Det beror på att behovet är stort och att dina ekonomiska marginaler är små.'
-    : lvl.andel < 1
-      ? `Jag har bedömt ditt ärende och kan hjälpa dig. Utifrån din situation erbjuder jag ${lvl.namn.toLowerCase()} – du betalar ${Math.round(lvl.andel * 100)} % av standardpriset.`
-      : lvl.id === 'arbetsgivare'
-        ? 'Jag har bedömt ärendet och kan hjälpa till. Eftersom en arbetsgivare står för kostnaden gäller arbetsgivarpris, som också gör det möjligt för mig att hjälpa personer som inte kan betala.'
-        : 'Jag har bedömt ditt ärende och kan hjälpa dig till fast pris.';
+  const rows = o.rader.map(r => `  • ${r.namn} – ${V.kr(r.pris)}${r.pris < r.lista ? ` (ordinarie ${V.kr(r.lista)})` : ''}`).join('\n');
   const d = daysLeft(c);
+  const intro = o.gratis
+    ? `Utifrån din situation hjälper jag dig utan kostnad. Hjälpen är värd ${V.kr(o.lista)} enligt min prislista, och du betalar ingenting.`
+    : lvlId === 'arbetsgivare' ? 'Eftersom ett företag betalar gäller arbetsgivarpris.'
+    : o.nivaRabatt ? 'Utifrån uppgifterna i din ansökan får du ett lägre pris än ordinarie.' : 'Priset är fast och ändras inte om arbetet tar längre tid.';
+  const sum = [`Ordinarie pris: ${V.kr(o.lista)}`, o.nivaRabatt ? `${o.gratis ? 'Kostnadsfri hjälp' : 'Behovsprövad rabatt'}: −${V.kr(o.nivaRabatt)}` : '', o.paket ? `Paketrabatt ${Math.round(V.PAKETRABATT * 100)} %: −${V.kr(o.paket)}` : '', `Att betala: ${V.kr(o.total)}`].filter(Boolean).join('\n');
+  const cta = o.gratis ? 'Det enda du behöver göra är att acceptera upplägget här:'
+    : state.pay === 'stripe' ? 'Läs igenom erbjudandet, acceptera och betala här:' : 'Läs igenom erbjudandet och acceptera här. Du får sedan en faktura med 30 dagars betalningstid:';
   return `Hej ${first},
 
-Tack för att du hörde av dig (ref. ${c.ref}).
+Tack för din ansökan (ref. ${c.ref}). Jag har läst den och kan hjälpa dig.
 
 ${intro}
 
-Mitt förslag:
-${rows || '  • [välj tjänst]'}
+Det här ingår:
+${rows || '  • (välj tjänst)'}
 
-Totalt: ${V.kr(tot)}${lvl.andel < 1 && lvl.id !== 'fri' ? ` (ordinarie ${V.kr(std)})` : ''}. Det är slutpriset.${lvl.id !== 'fri' ? ' Betalning sker mot faktura, 30 dagar. Delbetalning går att ordna.' : ''}
-${d !== null && d >= 0 ? `\nObservera att din frist går ut ${c.case.deadline} (om ${d} dagar). Jag planerar arbetet så att vi hinner.\n` : ''}
-Så här går vi vidare:
-1. Svara ja på det här meddelandet.
-2. Du får ett kort uppdragsavtal och, om något saknas, en säker länk för att ladda upp fler handlingar.
-3. Jag börjar arbeta inom fem arbetsdagar, tidigare om fristen kräver det.
+${sum}
+${!o.gratis && o.rabatt ? `\nDu sparar ${V.kr(o.rabatt)} (${o.rabattProcent} %).\n` : ''}${d !== null && d >= 0 ? `\nDin frist går ut ${c.case.deadline}. Jag planerar arbetet så att vi hinner.\n` : ''}
+${cta}
+{LÄNK}
 
-Bra att veta: Jag är inte advokat och ingen kan garantera utgången i ett ärende. Jag lovar en ärlig bedömning och att ditt ärende presenteras så bra som möjligt. Du har 14 dagars ångerrätt; om du vill att jag börjar direkt behöver du bekräfta det skriftligt.
+Länken är personlig och gäller i 30 dagar.
+
+Bra att veta: Jag är inte advokat och ingen kan garantera utgången i ett ärende. Jag lovar en ärlig bedömning och att ditt ärende presenteras så bra som möjligt.${o.gratis ? '' : ' Du har 14 dagars ångerrätt.'}
 
 Vänliga hälsningar
 Vidare – migrationsvägledning`;
@@ -398,16 +429,40 @@ function bindDetail(c) {
     const upd = await api('/api/arenden/' + c.ref, { method: 'PATCH', body });
     Object.assign(c, upd); if (msg) toast(msg); render();
   };
+
   $('#status').addEventListener('change', e => patch({ status: e.target.value }, 'Status ändrad'));
   $('#deadline').addEventListener('change', e => patch({ case: { deadline: e.target.value } }, 'Frist uppdaterad'));
   $('#save-assess').addEventListener('click', () => patch({ assessment: assessmentPayload(c), status: c.status === 'ny' ? 'bedomning' : undefined }, 'Bedömning sparad'));
-  $('#save-offer')?.addEventListener('click', () => {
+  const saveOffer = async () => {
     const lvl = chosenLevel(c, dr);
-    if (!dr.tjanster.length) return toast('Välj minst en tjänst');
-    const std = dr.tjanster.reduce((s, id) => s + V.TJANSTER.find(t => t.id === id).pris, 0);
-    const total = dr.tjanster.reduce((s, id) => s + V.pris(id, lvl.id), 0);
-    patch({ assessment: assessmentPayload(c), offer: { tjanster: dr.tjanster, levelId: lvl.id, total, standardTotal: std, meddelande: dr.meddelande }, status: 'erbjudande' }, 'Erbjudande sparat');
+    if (!dr.tjanster.length) { toast('Välj minst en tjänst'); return false; }
+    await patch({ assessment: assessmentPayload(c), offer: { tjanster: dr.tjanster, levelId: lvl.id, meddelande: dr.meddelande }, status: c.status === 'ny' ? 'bedomning' : undefined });
+    return true;
+  };
+  $('#save-offer')?.addEventListener('click', async () => { try { if (await saveOffer()) toast('Utkastet är sparat'); } catch (e) { toast(e.message); } });
+  const sendOffer = async (btn, mejla) => {
+    btn.disabled = true;
+    const text = dr.meddelande;
+    try {
+      if (!await saveOffer()) return;
+      const j = await api(`/api/arenden/${c.ref}/erbjudande`, { method: 'POST', body: { meddelande: text, mejla } });
+      Object.assign(c, j.case);
+      const link = new URL(j.link, location.href).href;
+      state.offerOut = { ref: c.ref, link, text: j.text.split(j.link).join(link), mailed: j.mailed };
+      toast(j.mailed ? 'Erbjudandet är skickat' : 'Länken är skapad'); render();
+    } catch (e) { toast(e.message); btn.disabled = false; }
+  };
+  $('#send-offer')?.addEventListener('click', e => sendOffer(e.target, true));
+  $('#link-offer')?.addEventListener('click', e => sendOffer(e.target, false));
+  $('#o-copy')?.addEventListener('click', async () => {
+    const t = ($('#o-text') || $('#o-link')).value;
+    try { await navigator.clipboard.writeText(t); toast('Kopierat'); } catch { ($('#o-text') || $('#o-link')).select(); toast('Markera och kopiera'); }
   });
+  $('#mark-paid')?.addEventListener('click', async e => {
+    if (!armed(e.target, 'Klicka igen för att bekräfta')) return;
+    try { Object.assign(c, await api(`/api/arenden/${c.ref}/betald`, { method: 'POST' })); toast('Betalningen är registrerad'); render(); } catch (err) { toast(err.message); }
+  });
+  $('#reset-first')?.addEventListener('click', () => { state.draft = { ...firstDraft(c), _ref: c.ref }; rerender(false); });
   const sendMail = async (btn, subject, text, after) => {
     btn.disabled = true; const l = btn.textContent; btn.textContent = 'Skickar …';
     try {
@@ -415,10 +470,6 @@ function bindDetail(c) {
       Object.assign(c, upd); toast('E-post skickad'); if (after) await after(); else render();
     } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = l; }
   };
-  $('#send-offer')?.addEventListener('click', e => {
-    if (!dr.tjanster.length) return toast('Välj minst en tjänst');
-    sendMail(e.target, `Besked om ditt ärende (${c.ref})`, $('#msg').value, () => $('#save-offer').click());
-  });
   $('#send-ref')?.addEventListener('click', e => sendMail(e.target, `Besked om ditt ärende (${c.ref})`, $('#msg').value));
   $('#close-as')?.addEventListener('click', e => patch({ assessment: assessmentPayload(c), status: e.target.dataset.st }, 'Ärendet stängt'));
   $('#add-note').addEventListener('click', () => { const t = $('#note').value.trim(); if (t) patch({ note: t }, 'Anteckning sparad'); });

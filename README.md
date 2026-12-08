@@ -27,7 +27,8 @@ npm run demo   # valfritt: bygger en fristående demoversion i dist-demo/
 | `public/index.html` | Publik sida |
 | `public/verktyg/` | Gratisverktyg: Beslutsröntgen, Fristkollen, Väntat för länge? och Visumavslag förklarat. Körs helt i webbläsaren. |
 | `public/ansok/` | Ansökan i fem steg: ärende, berättelse med vägledning, dokument (checklista per ärendetyp), situation och kontakt med sammanfattning. `komplettera/` tar emot dokument i efterhand via en personlig länk från baksidan. |
-| `public/admin/` | Baksida: inkorg, dokument (visa, ladda ner, radera, checklista över vad som saknas), kompletteringslänk, bedömning, prisförslag, erbjudandetext, anteckningar, gallring |
+| `public/erbjudande/` | Erbjudandet som mottagaren öppnar via en personlig länk: ordinarie pris, rabatter, att betala, villkor. Accepteras med ett klick (kostnadsfritt) eller med betalning via Stripe. |
+| `public/admin/` | Baksida: förstabedömning genererad från ansökan, inkorg, dokument (visa, ladda ner, radera, checklista över vad som saknas), kompletteringslänk, bedömning, prisförslag, erbjudandetext, anteckningar, gallring |
 | `public/integritet.html` | Integritetspolicy |
 | `scripts/bygg-demo.js` | Bygger en fristående demo i `dist-demo/` där API:t körs i webbläsaren |
 
@@ -38,6 +39,8 @@ Sökande kan ladda upp PDF, JPG, PNG, HEIC och Word (.docx), högst 10 MB per fi
 ## Skarp drift
 
 Se **[DRIFT.md](DRIFT.md)**: gratis drift i EU med Oracle Cloud, DuckDNS, automatisk HTTPS (Caddy), e-post via Brevo och dagliga säkerhetskopior. Installationen görs med `sudo bash deploy/installera.sh`.
+
+Betalning slås på med `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET`. Utan dem faktureras den som accepterar ett erbjudande.
 
 E-post slås på med miljövariablerna `BREVO_API_KEY`, `MAIL_FROM` och `NOTIFY_TO`. Då får den sökande ett kvitto, du får en avisering utan personuppgifter, och besked kan skickas direkt från baksidan.
 

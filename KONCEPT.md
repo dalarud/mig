@@ -192,3 +192,27 @@ Svarslöfte: **inom 3 arbetsdagar**, samma dag om fristen är under en vecka. Ba
 5. **Driftsätt** på en EU-host bakom HTTPS. Lägg till e-postnotis vid ny ansökan och säker dokumentuppladdning.
 6. **Språk**: engelska först, därefter arabiska, dari/persiska, somaliska och tigrinja utifrån efterfrågan.
 7. **Nätverk**: ideella organisationer och advokater att hänvisa till, vilket också ger hänvisningar tillbaka. Kontakta även HR-avdelningar och rekryteringsföretag.
+
+
+## Förstabedömning, erbjudande och betalning
+
+Baksidan gör en förstabedömning enbart utifrån ansökan, enligt skrivna regler i `public/modell.js` (`forstaBedomning`):
+
+- Brådskan räknas från fristen.
+- Konsekvensen bestäms av ärendetyp och skede.
+- Sårbarheten bygger på barn, ekonomiska påfrestningar och språk.
+- Komplexiteten och hur mycket hjälp kan påverka bestäms av skedet.
+- Annat stöd bedöms utifrån om personen redan har ett ombud.
+
+Samma uppgifter ger alltid samma förslag. Du kan justera, och då syns det vad som är ändrat.
+
+Erbjudandet visar alltid:
+
+- ordinarie pris enligt den publika prislistan
+- den behovsprövade rabatten
+- paketrabatten på 15 % när två eller fler tjänster köps
+- vad personen sparar, i kronor och procent
+
+Rabatterna är verkliga eftersom de räknas mot priser som faktiskt tas ut. Ett påhittat "före-pris" vore vilseledande marknadsföring.
+
+Mottagaren får en personlig länk. Ett kostnadsfritt upplägg accepteras med ett klick. Ett betalt betalas via Stripe, eller faktureras om Stripe inte är påslaget. Servern räknar alltid om priset själv.

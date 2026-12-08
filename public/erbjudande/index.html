@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ditt erbjudande – Vidare</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+  </div>
+</header>
+<main class="form-page">
+  <div class="wrap offer-wrap">
+    <p class="muted" id="loading">Hämtar ditt erbjudande …</p>
+
+    <div id="bad" hidden class="panel">
+      <h1 class="offer-h">Länken fungerar inte.</h1>
+      <p id="bad-msg">Länken är ofullständig eller har slutat gälla.</p>
+      <p class="muted">Svara på mejlet där du fick länken, så skickar jag en ny.</p>
+    </div>
+
+    <article id="offer" hidden class="panel offer-sheet">
+      <div class="form-meta"><span>Vidare · Erbjudande</span><span id="ref"></span></div>
+      <h1 class="offer-h" id="title"></h1>
+      <p class="lead" id="intro"></p>
+
+      <table class="offer-table">
+        <thead><tr><th>Det här ingår</th><th class="num">Ordinarie</th><th class="num">Ditt pris</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <dl class="offer-sum" id="sum"></dl>
+      <div class="saving" id="saving"></div>
+
+      <section class="offer-terms">
+        <h2>Så går det till</h2>
+        <ol id="steps"></ol>
+        <h2>Bra att veta</h2>
+        <ul>
+          <li>Jag är inte advokat och Vidare är ingen advokatbyrå. Ingen kan garantera utgången i ett ärende. Jag lovar en ärlig bedömning och att ditt ärende presenteras så bra som möjligt.</li>
+          <li>Priset är fast och ändras inte om arbetet tar längre tid.</li>
+          <li id="term-withdraw">Du har 14 dagars ångerrätt. Ber du mig börja direkt och ångrar dig innan arbetet är klart, betalar du bara för den del som är utförd.</li>
+          <li>Dina uppgifter hanteras enligt <a href="/integritet.html">integritetspolicyn</a>.</li>
+        </ul>
+      </section>
+
+      <form id="accept" class="offer-accept" novalidate>
+        <label class="check"><input type="checkbox" id="villkor"><span id="villkor-text">Jag accepterar upplägget och villkoren ovan.</span></label>
+        <label class="check" id="starta-wrap"><input type="checkbox" id="starta"><span>Jag vill att arbetet börjar direkt och förstår att ångerrätten upphör när tjänsten är helt utförd.</span></label>
+        <div class="alert err" id="error" role="alert"></div>
+        <button class="btn btn-primary" id="go" type="submit"></button>
+        <p class="hint" id="pay-hint"></p>
+      </form>
+
+      <div id="done" class="offer-done" hidden></div>
+    </article>
+  </div>
+</main>
+<script src="/modell.js"></script>
+<script src="/erbjudande/erbjudande.js"></script>
+</body>
+</html>

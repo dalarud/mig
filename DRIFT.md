@@ -10,6 +10,7 @@ Det tar ungefär en timme första gången. Du behöver inte kunna programmera, m
 | Adress | DuckDNS, t.ex. `vidare-hjalp.duckdns.org` | 0 kr |
 | HTTPS | Let's Encrypt, ordnas automatiskt av programmet Caddy | 0 kr |
 | E-post | Brevo, gratisnivån (300 mejl per dag) | 0 kr |
+| Betalning (valfritt) | Stripe. Utan Stripe faktureras den som accepterar i stället. | Ingen fast avgift, bara en avgift per betalning |
 
 > **Innan riktiga ärenden tas emot**, se avsnittet *Innan du tar emot riktiga ansökningar* längst ned.
 
@@ -61,6 +62,22 @@ Adressen blir `vidare-hjalp.duckdns.org`. Vill du byta till en egen domän senar
 
 Mejl från en gratisadress kan ibland hamna i skräpposten. Med en egen domän senare blir det bättre.
 
+## 5 b. Betalning med Stripe (valfritt)
+
+Utan Stripe fungerar allt ändå. Den som accepterar ett erbjudande får då veta att en faktura kommer, och du får ett mejl om att skicka den. Kostnadsfria erbjudanden behöver aldrig någon betalning.
+
+Med Stripe betalar personen direkt när hen accepterar, och ärendet blir aktivt av sig självt.
+
+1. Skapa ett konto på **stripe.com**. Stripe kräver att verksamheten är registrerad och har ett bankkonto för utbetalningar.
+2. Under **Settings → Payment methods** väljer du vilka betalsätt som ska erbjudas, till exempel kort. Har ditt konto fler alternativ, som Klarna eller Swish, visas de automatiskt i kassan när du slår på dem.
+3. **Developers → API keys:** kopiera den hemliga nyckeln (`sk_live_…`). Börja gärna med testnyckeln (`sk_test_…`) och testkortet `4242 4242 4242 4242`.
+4. **Developers → Webhooks → Add endpoint:**
+   - adress: `https://DIN-ADRESS/api/stripe/webhook`
+   - händelser: `checkout.session.completed` och `checkout.session.async_payment_succeeded`
+   - Kopiera sedan *Signing secret* (`whsec_…`).
+
+Installationsskriptet frågar efter båda nycklarna. Har du redan installerat kör du skriptet igen och tar Enter på resten av frågorna.
+
 ## 6. Installera Vidare på servern
 
 **Logga in på servern.** Öppna Terminal (Mac) eller PowerShell (Windows) och skriv:
@@ -99,6 +116,7 @@ Skriptet frågar efter:
 - **Adressen**, till exempel `vidare-hjalp.duckdns.org`.
 - **Lösenord till baksidan.** Lämnar du fältet tomt skapas ett starkt lösenord som visas en gång i slutet. Spara det i en lösenordshanterare.
 - **Brevo-nyckeln, avsändaradressen och din adress för aviseringar.** Aviseringarna innehåller bara referensnummer och frist, aldrig namn eller ärendets innehåll.
+- **Stripe-nycklarna** (valfritt, se 5 b).
 
 Efter några minuter skriver skriptet ut adressen. Öppna den i webbläsaren. Första besöket kan ta en halv minut medan HTTPS-certifikatet hämtas.
 
@@ -107,7 +125,8 @@ Efter några minuter skriver skriptet ut adressen. Öppna den i webbläsaren. F�
 1. Skicka en testansökan till din egen e-postadress och ladda upp en bild.
 2. Kontrollera att du fått **kvittot** och, efter ungefär en och en halv minut, **aviseringen**.
 3. Logga in på `/admin/`, öppna ärendet, visa dokumentet och skicka en kompletteringslänk till dig själv. Ladda upp något via länken.
-4. Radera testärendet. Det kräver två klick.
+4. Skicka erbjudandet till dig själv, öppna länken och acceptera. Med Stripes testnyckel kan du betala med testkortet. Ärendet ska sedan stå som *Betalt* på baksidan.
+5. Radera testärendet. Det kräver två klick.
 
 ---
 

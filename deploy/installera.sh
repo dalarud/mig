@@ -39,6 +39,9 @@ echo "E-post (Brevo). Lämna tomt för att köra utan e-post."
 ask BREVO_API_KEY "Brevo API-nyckel"
 ask MAIL_FROM "Avsändaradress (verifierad i Brevo)"
 ask NOTIFY_TO "Din adress för aviseringar om nya ansökningar"
+echo "Betalning (Stripe). Lämna tomt för att fakturera i stället."
+ask STRIPE_SECRET_KEY "Stripe hemlig nyckel (börjar med sk_live_ eller sk_test_)"
+ask STRIPE_WEBHOOK_SECRET "Stripe webhook-hemlighet (börjar med whsec_)"
 
 umask 077
 cat > "$ENVF" <<EOF
@@ -53,6 +56,8 @@ BREVO_API_KEY=$BREVO_API_KEY
 MAIL_FROM=$MAIL_FROM
 MAIL_FROM_NAME=Vidare
 NOTIFY_TO=$NOTIFY_TO
+STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
+STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET
 EOF
 chmod 600 "$ENVF"
 umask 022
@@ -172,5 +177,6 @@ say "Klart"
 echo "Sidan:     https://$DOMAIN"
 echo "Baksidan:  https://$DOMAIN/admin/"
 if [ "${NEWPW:-}" = 1 ]; then echo "Lösenord till baksidan (spara det nu, det visas inte igen): $ADMIN_PASSWORD"; fi
+[ -n "$STRIPE_SECRET_KEY" ] && echo "Stripe webhook-adress: https://$DOMAIN/api/stripe/webhook"
 echo "HTTPS-certifikatet hämtas automatiskt första gången sidan besöks. Det kan ta en minut."
 echo "Ändra inställningar: sudo bash deploy/installera.sh igen.  Uppdatera koden: sudo vidare-uppdatera"
