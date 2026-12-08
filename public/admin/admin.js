@@ -116,10 +116,10 @@ function render() {
   $('#list').innerHTML = rows.length ? rows.map(c => `
     <div class="item ${c.ref === state.sel ? 'sel' : ''}" data-ref="${c.ref}">
       <span class="n">${esc(c.applicant.name)}</span><span class="r">${c.ref}</span>
-      <span class="t"><span class="badge ${c.status}">${STATUS[c.status]}</span>${esc(TYPNAMN[c.case.type])} ${fristBadge(c)}
+      <span class="t"><span class="badge ${c.status}">${STATUS[c.status]}</span>${esc(TYPNAMN[c.case.type])} ${fristBadge(c)}${(c.files || []).length ? `<span class="badge">${c.files.length} dok</span>` : ''}
       ${c.assessment ? `<span class="badge ${c.assessment.levelId === 'fri' ? 'fri' : ''}">${esc(c.assessment.levelLabel)}</span>` : ''}
       ${c.economy.requestFree && !c.assessment ? '<span class="badge">Ber om avgiftsfri</span>' : ''}</span>
-    </div>`).join('') : '<div class="empty">Inga ärenden här.</div>';
+    </div>`).join('') : (state.cases.length ? '<div class="empty">Inga ärenden här.</div>' : '<div class="empty">Inga ansökningar har kommit in än. När någon skickar en ansökan via webbplatsen hamnar den här, med dokumenten.</div>');
   renderDetail();
 }
 
@@ -145,6 +145,7 @@ function renderDetail() {
         <div><span>Myndighet</span>${esc(c.case.authority || '–')}</div>
         <div><span>Ärendenr</span>${esc(c.case.caseNumber || '–')}</div>
         <div><span>Delgiven</span>${fmtDate(c.case.servedDate)}</div>
+        ${c.case.appliedDate ? `<div><span>Ansökte</span>${fmtDate(c.case.appliedDate)}</div>` : ''}
         <div><span>Frist</span><input type="date" id="deadline" value="${esc(c.case.deadline)}" style="padding:4px 8px;font-size:.88rem"> ${fristBadge(c)}</div>
         <div><span>Ombud/biträde</span>${esc({ nej: 'Nej', offentligt: 'Offentligt biträde', annat: 'Advokat/annan' }[c.case.hasCounsel] || '–')}</div>
         <div><span>Kom via</span>${esc(c.case.source || 'webbplatsen')}</div>
@@ -154,6 +155,7 @@ function renderDetail() {
     </div>
     <div class="d-sec"><h3>Beskrivning</h3><div class="quote">${esc(c.case.description)}</div>
       ${c.case.goal ? `<h3 style="margin-top:14px">Vill uppnå</h3><div class="quote">${esc(c.case.goal)}</div>` : ''}</div>
+    ${renderDocs(c)}
     <div class="d-sec"><h3>Ekonomi (självskattad)</h3>
       <div class="facts-grid">
         <div><span>Betalare</span>${esc(c.economy.payer || '–')}</div>
@@ -199,10 +201,84 @@ function renderDetail() {
     </div>
     <div class="d-sec"><h3>Händelselogg</h3><ul class="log">${c.log.slice().reverse().map(l => `<li><time>${fmtDT(l.at)}</time>${esc(l.text)}</li>`).join('')}</ul></div>
     <div class="d-sec"><h3>Data</h3><div class="actions">
-      <button class="btn btn-ghost small" id="export">Exportera (registerutdrag)</button>
+      <button class="btn btn-ghost small" id="export">Ladda ner registerutdrag</button>
+      <button class="btn btn-ghost small" id="export-copy">Kopiera registerutdrag</button>
       <button class="btn btn-ghost small" id="delete" style="color:var(--danger)">Radera ärendet permanent</button></div></div>
   </div>`;
   bindDetail(c);
+}
+
+// ---------- Dokument ----------
+const fsize = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' kB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+function docCheck(c) {
+  const files = c.files || [];
+  return V.dokumentFor(c.case.type, c.case.stage).filter(d => d.id !== 'ovrigt')
+    .map(d => ({ ...d, n: files.filter(f => f.kind === d.namn).length }));
+}
+function renderDocs(c) {
+  const files = c.files || [], chk = docCheck(c);
+  const missing = chk.filter(d => !d.n);
+  return `<div class="d-sec"><h3>Dokument (${files.length})</h3>
+    ${files.length ? `<ul class="files">${files.map(f => `<li>
+      <span class="fk">${esc(f.kind)}</span><span class="fn" title="${esc(f.name)}">${esc(f.name)}</span>
+      <span class="fs">${fsize(f.size)} · ${fmtDate(f.at)}</span>
+      <span class="fa"><button class="btn btn-ghost small" data-view="${f.id}">Visa</button><button class="btn btn-ghost small" data-dl="${f.id}">Ladda ner</button><button class="btn btn-ghost small danger" data-del="${f.id}">Radera</button></span></li>`).join('')}</ul>`
+      : '<p class="muted" style="margin:0 0 10px">Inga dokument har kommit in.</p>'}
+    <div class="checklist">${chk.map(d => `<span class="${d.n ? 'ok' : d.viktig ? 'miss imp' : 'miss'}">${d.n ? '✓' : '–'} ${esc(d.namn)}</span>`).join('')}</div>
+    <div class="actions" style="margin-top:12px"><button class="btn btn-ghost small" id="kompl">${c.uploadOpenUntil ? 'Skapa ny kompletteringslänk' : 'Be om komplettering'}</button>
+      ${c.uploadOpenUntil ? `<span class="muted" style="font-size:.82rem;align-self:center">En uppladdningslänk gäller till ${fmtDT(new Date(c.uploadOpenUntil).toISOString())}</span>` : ''}</div>
+    <div id="kompl-out"></div>
+    ${missing.length ? '' : ''}</div>`;
+}
+function komplText(c, link, until) {
+  const missing = docCheck(c).filter(d => !d.n);
+  return `Hej ${c.applicant.name.split(' ')[0]},
+
+Tack för din ansökan (ref. ${c.ref}). För att kunna bedöma ditt ärende behöver jag ${missing.length ? 'följande' : 'några fler dokument'}:
+${missing.map(d => `  • ${d.namn}`).join('\n')}
+
+Du laddar upp dem här:
+${link}
+
+Länken är personlig och gäller till ${new Date(until).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })}. Fota gärna med mobilen i dagsljus, med hela sidan synlig.
+
+Vänliga hälsningar
+Vidare – migrationsvägledning`;
+}
+async function fileBlob(c, id) {
+  const r = await fetch(`/api/arenden/${c.ref}/filer/${id}`);
+  if (!r.ok) throw new Error('Filen kunde inte hämtas');
+  return r.blob();
+}
+let viewUrl = '';
+async function viewFile(c, f) {
+  const dlg = $('#viewer');
+  $('#viewer-title').textContent = `${f.kind} · ${f.name}`;
+  $('#viewer-body').innerHTML = '<p class="muted">Hämtar …</p>';
+  if (!dlg.open) dlg.showModal();
+  try {
+    const b = await fileBlob(c, f.id);
+    if (viewUrl) URL.revokeObjectURL(viewUrl);
+    viewUrl = URL.createObjectURL(new Blob([b], { type: f.mime }));
+    $('#viewer-body').innerHTML = /^image\/(jpeg|png)$/.test(f.mime) ? `<img src="${viewUrl}" alt="${esc(f.name)}">`
+      : f.mime === 'application/pdf' ? `<iframe src="${viewUrl}" title="${esc(f.name)}"></iframe>`
+      : `<p>Det här formatet (${esc(f.mime.split('/').pop())}) kan inte visas i webbläsaren. Ladda ner filen och öppna den i ett annat program.</p>`;
+  } catch (e) { $('#viewer-body').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+async function downloadFile(c, f) {
+  try {
+    const b = await fileBlob(c, f.id);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = f.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { toast(e.message); }
+}
+// Tvåstegsbekräftelse i stället för confirm(): första klicket frågar, andra utför.
+function armed(btn, label) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = label; btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; btn.classList.remove('armed'); } }, 4000);
+  return false;
 }
 
 function renderOffer(c, dr, lvl) {
@@ -254,17 +330,16 @@ ${intro}
 Mitt förslag:
 ${rows || '  • [välj tjänst]'}
 
-Totalt: ${V.kr(tot)}${lvl.andel < 1 && lvl.id !== 'fri' ? ` (ordinarie ${V.kr(std)})` : ''} inkl. moms.${lvl.id !== 'fri' ? ' Betalning sker mot faktura, 30 dagar. Delbetalning går att ordna.' : ''}
+Totalt: ${V.kr(tot)}${lvl.andel < 1 && lvl.id !== 'fri' ? ` (ordinarie ${V.kr(std)})` : ''}. Det är slutpriset.${lvl.id !== 'fri' ? ' Betalning sker mot faktura, 30 dagar. Delbetalning går att ordna.' : ''}
 ${d !== null && d >= 0 ? `\nObservera att din frist går ut ${c.case.deadline} (om ${d} dagar). Jag planerar arbetet så att vi hinner.\n` : ''}
 Så här går vi vidare:
 1. Svara ja på det här meddelandet.
-2. Du får ett kort uppdragsavtal och en säker länk för att ladda upp beslut och handlingar.
-3. Jag börjar arbeta inom [X] arbetsdagar.
+2. Du får ett kort uppdragsavtal och, om något saknas, en säker länk för att ladda upp fler handlingar.
+3. Jag börjar arbeta inom fem arbetsdagar, tidigare om fristen kräver det.
 
 Bra att veta: Jag är inte advokat och ingen kan garantera utgången i ett ärende. Jag lovar en ärlig bedömning och att ditt ärende presenteras så bra som möjligt. Du har 14 dagars ångerrätt; om du vill att jag börjar direkt behöver du bekräfta det skriftligt.
 
 Vänliga hälsningar
-[Ditt namn]
 Vidare – migrationsvägledning`;
 }
 
@@ -282,15 +357,14 @@ Tack för att du hörde av dig (ref. ${c.ref}). Jag har läst din ansökan noga.
 
 ${why}
 
-Organisationer som kan hjälpa till:
-  • [Ideell organisation 1 – kontakt]
-  • [Ideell organisation 2 – kontakt]
-  • [Advokatsamfundets advokatsök]
+Här kan du få hjälp vidare:
+  • Advokatsamfundets sökfunktion för advokater: advokatsamfundet.se
+  • Rådgivningsbyrån för asylsökande och flyktingar: sweref.org
+  • Migrationsverket, om att begära offentligt biträde: migrationsverket.se
 
 Jag önskar dig lycka till. Om situationen förändras är du välkommen att höra av dig igen.
 
 Vänliga hälsningar
-[Ditt namn]
 Vidare – migrationsvägledning`;
 }
 
@@ -314,7 +388,7 @@ function bindDetail(c) {
   $('#override')?.addEventListener('change', e => { dr.override = e.target.value; rerender(); });
   $('#msg')?.addEventListener('input', e => { dr.meddelande = e.target.value; });
   $('#regen')?.addEventListener('click', () => rerender(true));
-  $('#copy')?.addEventListener('click', async () => { await navigator.clipboard.writeText($('#msg').value); toast('Kopierat'); });
+  $('#copy')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#msg').value); toast('Kopierat'); } catch { toast('Markera texten och kopiera'); } });
   $('#mail')?.addEventListener('click', e => {
     e.preventDefault();
     location.href = `mailto:${encodeURIComponent(c.applicant.email)}?subject=${encodeURIComponent('Ditt ärende hos Vidare – ' + c.ref)}&body=${encodeURIComponent($('#msg').value)}`;
@@ -339,10 +413,32 @@ function bindDetail(c) {
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }));
-    a.download = c.ref + '.json'; a.click();
+    a.download = c.ref + '.json'; document.body.append(a); a.click(); a.remove();
+  });
+  $('#export-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(c, null, 2)); toast('Registerutdraget är kopierat'); } catch { toast('Kopieringen nekades av webbläsaren'); }
+  });
+  const fileOf = id => (c.files || []).find(f => f.id === id);
+  $('#detail').querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => viewFile(c, fileOf(b.dataset.view))));
+  $('#detail').querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => downloadFile(c, fileOf(b.dataset.dl))));
+  $('#detail').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if (!armed(b, 'Klicka igen')) return;
+    await api(`/api/arenden/${c.ref}/filer/${b.dataset.del}`, { method: 'DELETE' });
+    toast('Dokumentet är raderat'); reload();
+  }));
+  $('#kompl').addEventListener('click', async () => {
+    const j = await api(`/api/arenden/${c.ref}/komplettering`, { method: 'POST' });
+    const link = new URL(`../ansok/komplettera/index.html#${c.ref}.${j.key}`, location.href).href;
+    $('#kompl-out').innerHTML = `<div class="field" style="margin-top:12px"><label for="kompl-msg">Meddelande att skicka</label>
+      <textarea id="kompl-msg" class="offer-text" style="min-height:220px">${esc(komplText(c, link, j.until))}</textarea></div>
+      <div class="actions"><button class="btn btn-ghost small" id="kompl-copy">Kopiera meddelandet</button><a class="btn btn-ghost small" href="${esc(link)}" target="_blank" rel="noopener">Öppna länken</a></div>
+      <p class="muted" style="font-size:.8rem">Länken visas bara nu. Skapar du en ny slutar den här att gälla.</p>`;
+    $('#kompl-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('#kompl-msg').value); toast('Kopierat'); } catch { toast('Markera texten och kopiera'); }
+    });
   });
   $('#delete').addEventListener('click', async () => {
-    if (!confirm(`Radera ${c.ref} permanent? Detta kan inte ångras.`)) return;
+    if (!armed($('#delete'), `Klicka igen för att radera ${c.ref} och alla dokument`)) return;
     await api('/api/arenden/' + c.ref, { method: 'DELETE' });
     state.sel = null; state.draft = null; toast('Raderat'); reload();
   });

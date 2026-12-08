@@ -27,10 +27,7 @@ for (const f of files) {
     let s = fs.readFileSync(src, 'utf8');
     s = s.replace(/(href|src)="(\/[^"]*)"/g, (_, a, u) => `${a}="${rel(u, depth)}"`);
     if (!s.includes('claude:search')) s = s.replace(/(<\/title>)/, `$1\n<meta name="claude:search" content="${SEARCH}">`);
-    if (/<script src="[^"]*(ansok\.js|admin\.js)"/.test(s) || true) {
-      const demo = `<script src="${pre(depth)}demo-api.js"></script>`;
-      s = s.replace('</head>', `<link rel="stylesheet" href="${pre(depth)}demo.css">\n${demo}\n</head>`);
-    }
+    s = s.replace('</head>', `<link rel="stylesheet" href="${pre(depth)}demo.css">\n<script src="${pre(depth)}demo-api.js"></script>\n</head>`);
     fs.writeFileSync(dst, s);
   } else if (ext === '.css') {
     let s = fs.readFileSync(src, 'utf8').replace(/url\('\/([^']+)'\)/g, (_, u) => `url('${pre(depth)}${u}')`);
@@ -51,7 +48,7 @@ for (const f of files.filter(f => f.endsWith('.html'))) {
   fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('demo-api.js"></script>', `demo-api.js" data-admin="${pre(depth)}admin/index.html"></script>`));
 }
 let api = fs.readFileSync(path.join(OUT, 'demo-api.js'), 'utf8');
-api = api.replace("'Demoversion. Ansökningar sparas bara i din webbläsare. <a href=\"DEMO_ADMIN\">", "'Demoversion. Ansökningar sparas bara i din webbläsare. <a href=\"' + (document.currentScript ? '' : '') + ADMIN + '\">");
+api = api.replace('<a href="DEMO_ADMIN">', `<a href="' + ADMIN + '">`);
 api = api.replace("(function () {\n  'use strict';", "(function () {\n  'use strict';\n  const ADMIN = (document.currentScript && document.currentScript.dataset.admin) || 'admin/index.html';");
 fs.writeFileSync(path.join(OUT, 'demo-api.js'), api);
 console.log('Byggt', files.length + 2, 'filer i', OUT);

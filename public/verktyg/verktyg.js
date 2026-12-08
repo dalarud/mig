@@ -53,7 +53,19 @@
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  root.VT = { ymd, parse, today, addDays, addMonths, diffDays, lang, kort, helg, nastaVardag, ics, esc, MAN };
+  // Kopiera text med reserv när webbläsaren nekar urklipp.
+  async function kopiera(text, btn, label) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.append(t); t.select();
+      try { ok = document.execCommand('copy'); } catch {}
+      t.remove();
+    }
+    if (btn) { btn.textContent = ok ? 'Kopierad ✓' : 'Kunde inte kopiera – markera texten'; setTimeout(() => { btn.textContent = label; }, 2400); }
+    return ok;
+  }
+  root.VT = { kopiera, ymd, parse, today, addDays, addMonths, diffDays, lang, kort, helg, nastaVardag, ics, esc, MAN };
 })(window);
 
 // Mobilmeny

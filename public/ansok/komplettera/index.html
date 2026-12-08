@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Skicka dokument – Vidare</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Vidare, startsida"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migrationsvägledning</span></a>
+    <a href="/" class="btn btn-ghost">← Till startsidan</a>
+  </div>
+</header>
+<main class="form-page">
+  <div class="wrap form-shell">
+    <aside class="form-aside">
+      <h1>Skicka dokument.</h1>
+      <p>Här lägger du till dokument i ett ärende som du redan har skickat in.</p>
+      <div class="assure"><b>Länken är personlig.</b> Den fungerar bara för ditt ärende och under en begränsad tid. Dela den inte med andra.</div>
+    </aside>
+    <div class="panel">
+      <div class="form-meta"><span>Vidare · Komplettering</span><span id="refno"></span></div>
+      <div id="bad" hidden>
+        <h2>Länken fungerar inte.</h2>
+        <p id="bad-msg">Länken är ofullständig eller har slutat gälla.</p>
+        <p class="muted">Svara på meddelandet där du fick länken, så skickar jag en ny. Du kan också <a href="/ansok/">skicka en ny ansökan</a> och skriva ditt referensnummer i beskrivningen.</p>
+      </div>
+      <div id="ok" hidden>
+        <h2>Lägg till det som saknas.</h2>
+        <div id="have"></div>
+        <div class="tips">
+          <b>Så blir det läsbart</b>
+          <ul><li>Fota med mobilen: papperet plant, i dagsljus, hela sidan med.</li><li>Flera sidor går bra som flera bilder eller som en PDF.</li><li>PDF, JPG, PNG, HEIC eller Word. Högst 10 MB per fil.</li></ul>
+        </div>
+        <div class="docs" id="docs"></div>
+        <div class="alert err" id="error" role="alert"></div>
+        <div class="form-nav"><span class="muted" id="until"></span><button type="button" class="btn btn-primary" id="send">Skicka dokumenten <span class="arrow">→</span></button></div>
+        <div id="upload-status"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/modell.js"></script>
+<script src="/ansok/filer.js"></script>
+<script src="/ansok/komplettera/komplettera.js"></script>
+</body>
+</html>

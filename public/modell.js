@@ -133,7 +133,56 @@
     return Math.round((t.pris * n.andel) / 50) * 50; // avrunda till 50 kr
   }
 
+
+  // ---------- Dokument: vad som behövs för ett ärende ----------
+  // Används både i ansökan (checklista att ladda upp mot) och på baksidan
+  // (vad som har kommit in och vad som saknas).
+  const DOK = {
+    beslut:     { namn: 'Beslutet du har fått', varfor: 'Hela beslutet, alla sidor. Det är det viktigaste dokumentet, för det är skälen i beslutet som ska bemötas.' },
+    delgivning: { namn: 'Det som visar när du fick beslutet', varfor: 'Delgivningskvitto, kuvert med poststämpel eller mejlet med beslutet. Det avgör när fristen går ut.' },
+    ansokan:    { namn: 'Din ansökan och det du skickade in', varfor: 'Så att jag ser samma underlag som myndigheten hade framför sig.' },
+    kvitto:     { namn: 'Kvitto eller bekräftelse på ansökan', varfor: 'Visar vilket datum du ansökte. Det behövs för att räkna väntetiden.' },
+    begaran:    { namn: 'Brev eller frågor från myndigheten', varfor: 'Till exempel en begäran om komplettering eller kallelse till intervju. Svaret ska passa det som efterfrågas.' },
+    domstol:    { namn: 'Överklagandet och domstolens beslut eller dom', varfor: 'Visar vad som redan har prövats och vad domstolen grundade sig på.' },
+    id:         { namn: 'Pass eller id-handling', varfor: 'Sidan med foto och personuppgifter räcker.' },
+    visumskal:  { namn: 'Avslagsblanketten med ikryssade skäl', varfor: 'Ambassadens standardblankett. Rutorna som är ikryssade styr vad en ny ansökan måste visa.' },
+    inbjudan:   { namn: 'Inbjudan och resplan', varfor: 'Vem du ska besöka, varför och hur länge.' },
+    atervand:   { namn: 'Det som binder dig till hemlandet', varfor: 'Anställningsintyg med beviljad ledighet, studieintyg, familj, egendom. Det väger tungt i visumärenden.' },
+    medel:      { namn: 'Kontoutdrag eller bevis på medel', varfor: 'Visar att resan och vistelsen är finansierad, av dig eller av den som bjuder in.' },
+    relation:   { namn: 'Det som visar er relation', varfor: 'Vigselbevis, bilder från olika tillfällen, kommunikation över tid. Några tydliga exempel räcker, inte allt.' },
+    forsorjning:{ namn: 'Försörjning och bostad i Sverige', varfor: 'Anställningsbevis, lönespecifikationer och hyreskontrakt för den som bor i Sverige, om försörjningskrav gäller.' },
+    barn:       { namn: 'Barnens födelsebevis', varfor: 'Om barn berörs. Barnets bästa ska alltid vägas in.' },
+    anstallning:{ namn: 'Anställningserbjudande och anställningsavtal', varfor: 'Lön, omfattning och villkor jämförs med kraven för arbetstillstånd.' },
+    lon:        { namn: 'Lönespecifikationer och försäkringar', varfor: 'Vid förlängning: visar att anställningen följt villkoren under hela tiden.' },
+    antagning:  { namn: 'Antagningsbesked och studieintyg', varfor: 'Visar att studierna är på heltid och pågår som de ska.' },
+    tidigare:   { namn: 'Tidigare beslut om tillstånd', varfor: 'Visar vilket tillstånd du har haft och på vilken grund.' },
+    vistelse:   { namn: 'Det som visar din tid i Sverige', varfor: 'Till exempel personbevis eller tidigare tillstånd. Hemvisttiden räknas noga i medborgarskapsärenden.' },
+    ovrigt:     { namn: 'Annat du tycker är viktigt', varfor: 'Intyg, utlåtanden eller annat som stöder det du berättar. Lägg bara med hälsouppgifter om de har betydelse för ärendet.' },
+  };
+  const TYP_DOK = {
+    'avslag-ut':     ['relation', 'forsorjning', 'barn', 'id'],
+    familj:          ['relation', 'forsorjning', 'barn', 'id'],
+    visum:           ['inbjudan', 'atervand', 'medel', 'id'],
+    medborgarskap:   ['vistelse', 'id'],
+    arbetstillstand: ['anstallning', 'lon', 'id'],
+    studier:         ['antagning', 'medel', 'id'],
+    forlangning:     ['tidigare', 'id'],
+    overklagande:    ['id'],
+    annat:           ['id'],
+  };
+  function dokumentFor(typ, skede) {
+    const efterBeslut = ['beslut', 'overklagat', 'laga-kraft'].includes(skede);
+    const ids = [];
+    if (efterBeslut) ids.push(typ === 'visum' ? 'visumskal' : 'beslut', 'delgivning');
+    if (skede === 'overklagat' || skede === 'laga-kraft') ids.push('domstol');
+    if (skede === 'vantar') ids.push('kvitto', 'begaran');
+    if (skede !== 'fore-ansokan') ids.push('ansokan');
+    ids.push(...(TYP_DOK[typ] || TYP_DOK.annat));
+    ids.push('ovrigt');
+    return [...new Set(ids)].map((id, i) => ({ id, ...DOK[id], viktig: efterBeslut ? i < 2 : i === 0 && skede === 'vantar' }));
+  }
+
   const kr = v => new Intl.NumberFormat('sv-SE').format(v) + ' kr';
 
-  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, FAKTORER, foreslaBand, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva };
+  root.VIDARE = { TJANSTER, NIVAER, INKOMSTBAND, FAKTORER, foreslaBand, KRITERIER, SPARRAR, MATRIS, foreslaNiva, pris, kr, behovsniva, DOK, dokumentFor };
 })(typeof window !== 'undefined' ? window : globalThis);

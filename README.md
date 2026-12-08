@@ -10,7 +10,7 @@ Kräver Node 20 eller senare. Inga beroenden behöver installeras.
 
 ```bash
 ADMIN_PASSWORD='välj-ett-långt-lösenord' npm start
-npm run demo   # valfritt: lägger in fem påhittade exempelärenden
+npm run demo   # valfritt: bygger en fristående demoversion i dist-demo/
 ```
 
 - Publik sida: http://localhost:3000
@@ -22,13 +22,18 @@ npm run demo   # valfritt: lägger in fem påhittade exempelärenden
 
 | Fil | Innehåll |
 |---|---|
-| `server.js` | Server, API, inloggning, lagring i `data/arenden.json` |
+| `server.js` | Server, API, inloggning, lagring i `data/arenden.json` och dokument i `data/filer/` |
 | `public/modell.js` | **Affärsmodellen**: tjänster, priser, nivåer, kriterier och matris. Ändra här. |
-| `public/index.html` | Publik sida (platshållare inom `[hakparenteser]`) |
+| `public/index.html` | Publik sida |
 | `public/verktyg/` | Gratisverktyg: Beslutsröntgen, Fristkollen, Väntat för länge? och Visumavslag förklarat. Körs helt i webbläsaren. |
-| `public/ansok/` | Ansökningsformulär i fyra steg med fristvarning |
-| `public/admin/` | Baksida: inkorg, bedömning, prisförslag, erbjudandetext, anteckningar, gallring |
-| `public/integritet.html` | Utkast till integritetspolicy |
+| `public/ansok/` | Ansökan i fem steg: ärende, berättelse med vägledning, dokument (checklista per ärendetyp), situation och kontakt med sammanfattning. `komplettera/` tar emot dokument i efterhand via en personlig länk från baksidan. |
+| `public/admin/` | Baksida: inkorg, dokument (visa, ladda ner, radera, checklista över vad som saknas), kompletteringslänk, bedömning, prisförslag, erbjudandetext, anteckningar, gallring |
+| `public/integritet.html` | Integritetspolicy |
+| `scripts/bygg-demo.js` | Bygger en fristående demo i `dist-demo/` där API:t körs i webbläsaren |
+
+## Dokument
+
+Sökande kan ladda upp PDF, JPG, PNG, HEIC och Word (.docx), högst 10 MB per fil, 15 filer och 40 MB per ärende. Servern kontrollerar filens innehåll, inte bara filändelsen. Uppladdning kräver en nyckel som gäller i två timmar efter ansökan, eller 14 dagar när du skapar en kompletteringslänk på baksidan. Raderas ärendet raderas dokumenten.
 
 ## Innan skarp drift
 

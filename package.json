@@ -5,7 +5,7 @@
   "description": "Vidare – vägledning i migrations-, visum- och medborgarskapsärenden. Publik sida, ansökningsformulär och baksida för bedömning.",
   "scripts": {
     "start": "node server.js",
-    "demo": "node scripts/demodata.js"
+    "demo": "node scripts/bygg-demo.js"
   },
   "engines": { "node": ">=20" }
 }

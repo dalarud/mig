@@ -70,25 +70,23 @@ ${v('namn') || '[namn]'}${tidigast ? `\n\n(Begäran kan skickas tidigast ${ymd(t
       <span class="k" style="margin-top:22px">Din begäran${kan ? '' : ' (kan skickas när sex månader har gått)'}</span>
       <div class="letter ${kan ? '' : 'locked'}" id="brev">${esc(brev(kan ? null : sex))}</div>`;
     acts.hidden = false;
-    document.getElementById('cta').href = '/ansok/?' + new URLSearchParams({ typ: f.slag.value === 'medborgarskap' ? 'medborgarskap' : f.slag.value.includes('arbete') ? 'arbetstillstand' : f.slag.value.includes('anknytning') ? 'familj' : f.slag.value.includes('studier') ? 'studier' : f.slag.value.includes('förlängning') ? 'forlangning' : 'annat', skede: 'vantar', myndighet: 'Migrationsverket', kalla: 'vantetid', text: `Jag har väntat ${langd(a, t)} på beslut (ansökan kom in ${ymd(a)}).` });
+    document.getElementById('cta').href = '/ansok/?' + new URLSearchParams({ typ: f.slag.value === 'medborgarskap' ? 'medborgarskap' : f.slag.value.includes('arbete') ? 'arbetstillstand' : f.slag.value.includes('anknytning') ? 'familj' : f.slag.value.includes('studier') ? 'studier' : f.slag.value.includes('förlängning') ? 'forlangning' : 'annat', skede: 'vantar', myndighet: 'Migrationsverket', kalla: 'vantetid', ansokt: ymd(a), text: `Jag har väntat ${langd(a, t)} på beslut (ansökan kom in ${ymd(a)}).` });
   }
   f.addEventListener('submit', e => e.preventDefault());
   f.addEventListener('input', render); f.addEventListener('change', render);
   document.getElementById('copy').addEventListener('click', async () => {
-    await navigator.clipboard.writeText(document.getElementById('brev').textContent);
-    document.getElementById('copy').textContent = 'Kopierad ✓';
-    setTimeout(() => { document.getElementById('copy').textContent = 'Kopiera begäran'; }, 1800);
+    window.VT.kopiera(document.getElementById('brev').textContent, document.getElementById('copy'), 'Kopiera begäran');
   });
   document.getElementById('print').addEventListener('click', () => {
-    const w = window.open('', '_blank');
-    if (!w) return;
+    let w = null; try { w = window.open('', '_blank'); } catch {}
+    if (!w) { const b = document.getElementById('print'), l = b.textContent; b.textContent = 'Utskrift stöds inte här – kopiera texten'; setTimeout(() => { b.textContent = l; }, 2600); return; }
     w.document.write('<pre style="font:12pt/1.5 Times New Roman,serif;white-space:pre-wrap;margin:2.5cm">' + esc(document.getElementById('brev').textContent) + '</pre>');
     w.document.close(); w.print();
   });
   document.getElementById('ics').addEventListener('click', () => {
     if (!st) return;
     const d = st.fyra || st.sex;
-    ics({ datum: d < today() ? today() : d, titel: st.fyra ? 'Migrationsverket ska ha svarat på min begäran om avgörande' : 'Nu kan jag begära att mitt ärende avgörs', text: 'Påminnelse från Vidares verktyg Väntat för länge? Se vidare.se/verktyg/vantetid/', paminn: [1] });
+    ics({ datum: d < today() ? today() : d, titel: st.fyra ? 'Migrationsverket ska ha svarat på min begäran om avgörande' : 'Nu kan jag begära att mitt ärende avgörs', text: 'Påminnelse från Vidares verktyg Väntat för länge? Gör om beräkningen: ' + location.href.split('#')[0] + '', paminn: [1] });
   });
   render();
 }

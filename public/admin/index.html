@@ -14,10 +14,9 @@
 <!-- Inloggning -->
 <div id="login" class="login" hidden>
   <form id="login-form" class="login-card">
-    <svg width="44" height="44" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="#12262B" stroke-width="1.4"/><path d="M11 13 L20 28 L29 13" fill="none" stroke="#12262B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28 L33 28" stroke="#A9814A" stroke-width="2" stroke-linecap="round"/></svg>
-    <h1>Vidare</h1>
+    <h1 class="logo-word">Vidare<i>.</i></h1>
     <p class="muted">Ärendehantering</p>
-    <input type="password" id="pw" placeholder="Lösenord" autocomplete="current-password" required>
+    <label for="pw" class="sr">Lösenord</label><input type="password" id="pw" placeholder="Lösenord" autocomplete="current-password" required>
     <button class="btn btn-primary" style="width:100%;justify-content:center">Logga in</button>
     <div class="alert err" id="login-err"></div>
   </form>
@@ -53,6 +52,10 @@
   </main>
 </div>
 
+<dialog id="viewer" class="viewer">
+  <div class="viewer-h"><b id="viewer-title"></b><form method="dialog"><button class="btn btn-ghost small">Stäng</button></form></div>
+  <div id="viewer-body" class="viewer-body"></div>
+</dialog>
 <div class="toast" id="toast"></div>
 <script src="/modell.js"></script>
 <script src="/admin/admin.js"></script>

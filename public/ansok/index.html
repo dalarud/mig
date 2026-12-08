@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ansök om hjälp – Vidare</title>
+<meta name="description" content="Ansök om en kostnadsfri bedömning av ditt migrations-, visum- eller medborgarskapsärende. Berätta vad som hänt och ladda upp beslutet och andra dokument.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 </head>
@@ -19,84 +20,103 @@
   <div class="wrap form-shell">
     <aside class="form-aside">
       <h1>Ansökan om bedömning.</h1>
-      <p>Det tar ungefär tio minuter, och bedömningen är gratis. Du binder dig inte till något.</p>
+      <p>Det tar runt tio minuter. Bedömningen är gratis och du binder dig inte till något.</p>
       <ol class="progress" id="progress">
         <li class="active"><span class="dot">1</span>Ärendet</li>
-        <li><span class="dot">2</span>Din situation</li>
-        <li><span class="dot">3</span>Ekonomi</li>
-        <li><span class="dot">4</span>Kontakt</li>
+        <li><span class="dot">2</span>Vad som hänt</li>
+        <li><span class="dot">3</span>Dokument</li>
+        <li><span class="dot">4</span>Din situation</li>
+        <li><span class="dot">5</span>Kontakt och skicka</li>
       </ol>
-      <div class="assure"><b>Dina uppgifter är skyddade.</b> De läses bara av mig och används enbart för att bedöma ditt ärende. Skicka inga dokument nu – om vi går vidare får du en säker länk.</div>
+      <div class="assure"><b>Dina uppgifter är skyddade.</b> Bara jag läser dem, och de används enbart för att bedöma ditt ärende. Dokumenten raderas tillsammans med ärendet.</div>
     </aside>
 
     <div class="panel">
-      <div class="form-meta"><span>Vidare · Ansökan om bedömning</span><span id="stepno">Del 1 av 4</span></div>
+      <div class="form-meta"><span>Vidare · Ansökan om bedömning</span><span id="stepno">Del 1 av 5</span></div>
       <form id="form" novalidate>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="source" id="source">
 
-        <!-- Steg 1 -->
+        <!-- 1 Ärendet -->
         <fieldset class="fstep active" data-step="1">
           <h2>Vad gäller ditt ärende?</h2>
           <div class="field">
             <span class="label">Typ av ärende</span>
             <div class="choices">
-              <label class="choice"><input type="radio" name="type" value="avslag-ut" required><span>Avslag på uppehållstillstånd</span></label>
-              <label class="choice"><input type="radio" name="type" value="visum"><span>Visum</span></label>
+              <label class="choice"><input type="radio" name="type" value="avslag-ut"><span>Uppehållstillstånd<small>Avslag eller ny ansökan</small></span></label>
+              <label class="choice"><input type="radio" name="type" value="familj"><span>Familj och anhörig<small>Make, sambo, barn</small></span></label>
+              <label class="choice"><input type="radio" name="type" value="visum"><span>Visum<small>Besök upp till 90 dagar</small></span></label>
               <label class="choice"><input type="radio" name="type" value="medborgarskap"><span>Medborgarskap</span></label>
-              <label class="choice"><input type="radio" name="type" value="familj"><span>Familj / anhörig</span></label>
               <label class="choice"><input type="radio" name="type" value="arbetstillstand"><span>Arbetstillstånd</span></label>
               <label class="choice"><input type="radio" name="type" value="studier"><span>Studier</span></label>
               <label class="choice"><input type="radio" name="type" value="forlangning"><span>Förlängning</span></label>
               <label class="choice"><input type="radio" name="type" value="overklagande"><span>Annat överklagande</span></label>
-              <label class="choice"><input type="radio" name="type" value="annat"><span>Annat</span></label>
+              <label class="choice"><input type="radio" name="type" value="annat"><span>Annat eller vet inte</span></label>
             </div>
           </div>
           <div class="field">
             <span class="label">Var befinner sig ärendet?</span>
             <div class="choices">
               <label class="choice"><input type="radio" name="stage" value="fore-ansokan"><span>Inte ansökt än<small>Vill göra rätt från början</small></span></label>
-              <label class="choice"><input type="radio" name="stage" value="vantar"><span>Väntar på beslut<small>Eller har fått begäran om komplettering</small></span></label>
+              <label class="choice"><input type="radio" name="stage" value="vantar"><span>Väntar på beslut<small>Eller har fått frågor från myndigheten</small></span></label>
               <label class="choice"><input type="radio" name="stage" value="beslut"><span>Har fått beslut<small>Avslag eller avvisning</small></span></label>
               <label class="choice"><input type="radio" name="stage" value="overklagat"><span>Har överklagat<small>Ligger hos domstol</small></span></label>
-              <label class="choice"><input type="radio" name="stage" value="laga-kraft"><span>Beslutet har vunnit laga kraft</span></label>
+              <label class="choice"><input type="radio" name="stage" value="laga-kraft"><span>Beslutet gäller<small>Går inte längre att överklaga</small></span></label>
             </div>
           </div>
           <div class="row">
-            <div class="field"><label for="authority">Myndighet / domstol</label>
+            <div class="field"><label for="authority">Myndighet eller domstol</label>
               <select id="authority" name="authority"><option value="">Välj</option><option>Migrationsverket</option><option>Ambassad / generalkonsulat</option><option>Migrationsdomstol</option><option>Migrationsöverdomstolen</option><option>Annan / vet inte</option></select></div>
-            <div class="field"><label for="caseNumber">Ärende- eller beslutsnummer <span class="muted">(om du har)</span></label><input id="caseNumber" name="caseNumber" type="text"></div>
+            <div class="field"><label for="caseNumber">Ärende- eller beslutsnummer <span class="muted">(om du har)</span></label><input id="caseNumber" name="caseNumber" type="text" maxlength="60"></div>
           </div>
-          <div class="row" id="dates">
-            <div class="field"><label for="servedDate">Datum då du fick beslutet</label><input id="servedDate" name="servedDate" type="date"></div>
-            <div class="field"><label for="deadline">Sista dag att svara/överklaga <span class="muted">(om du vet)</span></label><input id="deadline" name="deadline" type="date"></div>
+          <div class="row" id="dates" hidden>
+            <div class="field"><label for="servedDate">Dag då du fick beslutet</label><input id="servedDate" name="servedDate" type="date"></div>
+            <div class="field"><label for="deadline">Sista dag att överklaga <span class="muted">(står i beslutet)</span></label><input id="deadline" name="deadline" type="date"></div>
           </div>
-          <div class="alert warn" id="deadline-warn"></div>
+          <div class="row" id="applied" hidden>
+            <div class="field"><label for="appliedDate">Dag då du ansökte <span class="muted">(ungefär räcker)</span></label><input id="appliedDate" name="appliedDate" type="date"></div>
+          </div>
+          <div class="alert warn" id="deadline-warn" role="status"></div>
         </fieldset>
 
-        <!-- Steg 2 -->
+        <!-- 2 Vad som hänt -->
         <fieldset class="fstep" data-step="2">
           <h2>Berätta med egna ord.</h2>
+          <div class="guide" id="guide"></div>
           <div class="field">
             <label for="description">Vad har hänt, och vad oroar dig?</label>
-            <p class="hint">Skriv fritt. Har du fått ett beslut – vilka skäl anger myndigheten? Skriv inte personnummer eller hälsouppgifter i detalj här.</p>
-            <textarea id="description" name="description" required minlength="20"></textarea>
+            <p class="hint">Skriv som du skulle berätta för någon. Det behöver inte vara perfekt. Skriv inte personnummer här.</p>
+            <textarea id="description" name="description" minlength="20" maxlength="8000"></textarea>
+            <div class="counter" id="desc-count"></div>
           </div>
-          <div class="field"><label for="goal">Vad vill du uppnå?</label><textarea id="goal" name="goal" style="min-height:90px"></textarea></div>
+          <div class="field"><label for="goal">Vad vill du uppnå?</label><textarea id="goal" name="goal" style="min-height:90px" maxlength="2000"></textarea></div>
           <div class="field">
             <span class="label">Har du redan någon som hjälper dig?</span>
             <div class="choices">
               <label class="choice"><input type="radio" name="hasCounsel" value="nej"><span>Nej</span></label>
               <label class="choice"><input type="radio" name="hasCounsel" value="offentligt"><span>Offentligt biträde</span></label>
-              <label class="choice"><input type="radio" name="hasCounsel" value="annat"><span>Advokat / annan</span></label>
+              <label class="choice"><input type="radio" name="hasCounsel" value="annat"><span>Advokat eller annan</span></label>
             </div>
           </div>
-          <div class="alert info" id="counsel-info">Om du har ett offentligt biträde är det hen som företräder dig. Jag kan ändå ge vägledning som komplement – berätta gärna vad du saknar.</div>
+          <div class="alert info" id="counsel-info">Har du ett offentligt biträde är det hen som företräder dig. Jag kan ändå ge vägledning vid sidan av. Skriv gärna vad du saknar.</div>
         </fieldset>
 
-        <!-- Steg 3 -->
+        <!-- 3 Dokument -->
         <fieldset class="fstep" data-step="3">
-          <h2>Din ekonomi och situation.</h2>
+          <h2>Lägg till dina dokument.</h2>
+          <p class="muted">Utifrån ditt ärende brukar det här behövas. Börja med det som är markerat som viktigast. Det som saknas kan du skicka senare.</p>
+          <div class="tips">
+            <b>Så blir det läsbart</b>
+            <ul><li>Fota med mobilen: papperet plant, i dagsljus, hela sidan med.</li><li>Flera sidor går bra som flera bilder eller som en PDF.</li><li>PDF, JPG, PNG, HEIC eller Word. Högst 10 MB per fil och 15 filer.</li></ul>
+          </div>
+          <div class="docs" id="docs"></div>
+          <p class="hint" id="docs-total"></p>
+          <div class="alert info show">Har du inte dokumenten till hands? Skicka ansökan ändå. Behöver jag något mer får du en säker länk där du kan lägga till det senare.</div>
+        </fieldset>
+
+        <!-- 4 Situation -->
+        <fieldset class="fstep" data-step="4">
+          <h2>Din situation.</h2>
           <p class="muted">Jag ser till hela din situation, inte bara inkomsten, när jag sätter ett rimligt pris eller erbjuder hjälpen gratis. Du behöver inte visa underlag.</p>
           <div class="field">
             <span class="label">Vem betalar för hjälpen?</span>
@@ -107,43 +127,44 @@
             </div>
           </div>
           <div class="row">
-            <div class="field"><label for="householdAdults">Vuxna i hushållet</label><input id="householdAdults" name="householdAdults" type="number" min="1" value="1"></div>
-            <div class="field"><label for="householdChildren">Barn i hushållet</label><input id="householdChildren" name="householdChildren" type="number" min="0" value="0"></div>
+            <div class="field"><label for="householdAdults">Vuxna i hushållet</label><input id="householdAdults" name="householdAdults" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div class="field"><label for="householdChildren">Barn i hushållet</label><input id="householdChildren" name="householdChildren" type="number" min="0" max="20" value="0" inputmode="numeric"></div>
           </div>
-          <div class="field">
+          <div class="field" id="income-field">
             <span class="label">Ungefär hur mycket har du kvar att leva på per månad, efter hyra?</span>
-            <p class="hint">Räkna per vuxen i hushållet. Ungefärligt räcker.</p>
+            <p class="hint">Räkna per vuxen i hushållet. Ungefär räcker.</p>
             <div class="choices two" id="income-bands"></div>
           </div>
           <div class="field">
             <span class="label">Stämmer något av detta? <span class="muted">(frivilligt)</span></span>
             <div id="factors"></div>
           </div>
-          <div class="field"><label for="situation">Något annat jag bör veta om din situation? <span class="muted">(frivilligt)</span></label><textarea id="situation" name="situation" style="min-height:80px"></textarea></div>
+          <div class="field"><label for="situation">Något annat jag bör veta om din situation? <span class="muted">(frivilligt)</span></label><textarea id="situation" name="situation" style="min-height:80px" maxlength="2000"></textarea></div>
           <label class="check"><input type="checkbox" name="requestFree" id="requestFree"><span>Jag vill att du prövar om jag kan få hjälp <b>kostnadsfritt</b>.</span></label>
-          <div class="field" id="freeReason-wrap" style="display:none"><label for="freeReason">Berätta kort varför <span class="muted">(frivilligt)</span></label><textarea id="freeReason" name="freeReason" style="min-height:90px"></textarea></div>
+          <div class="field" id="freeReason-wrap" hidden><label for="freeReason">Berätta kort varför <span class="muted">(frivilligt)</span></label><textarea id="freeReason" name="freeReason" style="min-height:90px" maxlength="2000"></textarea></div>
         </fieldset>
 
-        <!-- Steg 4 -->
-        <fieldset class="fstep" data-step="4">
+        <!-- 5 Kontakt -->
+        <fieldset class="fstep" data-step="5">
           <h2>Hur når jag dig?</h2>
           <div class="row">
-            <div class="field"><label for="name">Namn</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="email">E-post</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="name">Namn</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120"></div>
+            <div class="field"><label for="email">E-post</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200"></div>
           </div>
           <div class="row">
-            <div class="field"><label for="phone">Telefon <span class="muted">(frivilligt)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-            <div class="field"><label for="country">Land du befinner dig i</label><input id="country" name="country" type="text" autocomplete="country-name"></div>
+            <div class="field"><label for="phone">Telefon <span class="muted">(frivilligt)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+            <div class="field"><label for="country">Land du befinner dig i</label><input id="country" name="country" type="text" autocomplete="country-name" maxlength="80"></div>
           </div>
           <div class="row">
-            <div class="field"><label for="language">Språk du helst använder</label><input id="language" name="language" type="text" placeholder="t.ex. svenska, engelska, arabiska"></div>
+            <div class="field"><label for="language">Språk du helst använder</label><input id="language" name="language" type="text" placeholder="t.ex. svenska, engelska, arabiska" maxlength="60"></div>
             <div class="field"><label for="contactPref">Jag föredrar</label><select id="contactPref" name="contactPref"><option value="e-post">E-post</option><option value="telefon">Telefon</option><option value="video">Videosamtal</option></select></div>
           </div>
-          <label class="check"><input type="checkbox" name="consent" id="consent" required><span>Jag samtycker till att Vidare behandlar uppgifterna, inklusive känsliga uppgifter jag själv lämnar, för att bedöma mitt ärende. Jag kan när som helst återkalla samtycket. <a href="/integritet.html" target="_blank">Läs integritetspolicyn</a>.</span></label>
-          <label class="check"><input type="checkbox" id="understand" required><span>Jag förstår att Vidare inte är en advokatbyrå och att ingen kan garantera utgången i mitt ärende.</span></label>
+          <div class="summary" id="summary"></div>
+          <label class="check"><input type="checkbox" name="consent" id="consent"><span>Jag samtycker till att Vidare behandlar uppgifterna och dokumenten, inklusive känsliga uppgifter jag själv lämnar, för att bedöma mitt ärende. Jag kan när som helst återkalla samtycket. <a href="/integritet.html" target="_blank" rel="noopener">Läs integritetspolicyn</a>.</span></label>
+          <label class="check"><input type="checkbox" id="understand"><span>Jag förstår att Vidare inte är en advokatbyrå och att ingen kan garantera utgången i mitt ärende.</span></label>
         </fieldset>
 
-        <div class="alert err" id="error"></div>
+        <div class="alert err" id="error" role="alert"></div>
         <div class="form-nav">
           <button type="button" class="btn btn-ghost" id="back" style="visibility:hidden">← Tillbaka</button>
           <button type="button" class="btn btn-primary" id="next">Fortsätt <span class="arrow">→</span></button>
@@ -154,13 +175,21 @@
         <h2>Tack. Din ansökan har kommit fram.</h2>
         <p class="muted">Ditt referensnummer är</p>
         <div class="ref" id="ref"></div>
-        <p>Jag läser den personligen och återkommer inom tre arbetsdagar – snabbare om du har en frist som närmar sig.</p>
-        <p class="muted" style="margin-top:1.5rem;font-size:.9rem">Har du en frist? Vänta inte på mig. Ett kort överklagande kan lämnas i tid och kompletteras senare.</p>
+        <div id="upload-status"></div>
+        <h3 class="next-h">Så här går det vidare</h3>
+        <ol class="next-steps">
+          <li><b>Jag läser allt personligen</b> inom tre arbetsdagar, snabbare om fristen är nära.</li>
+          <li><b>Du får ett skriftligt besked</b> om hur jag kan hjälpa och vad det kostar, eller att det är gratis. Kan jag inte hjälpa får du veta vart du kan vända dig.</li>
+          <li><b>Du bestämmer</b> om du vill gå vidare. Inget händer utan att du säger ja.</li>
+        </ol>
+        <p class="muted" style="font-size:.9rem">Spara referensnumret. Har du en frist, vänta inte på mig: ett kort överklagande kan lämnas in i tid och kompletteras senare.</p>
       </div>
     </div>
   </div>
 </main>
 <script src="/modell.js"></script>
+<script src="/verktyg/verktyg.js"></script>
+<script src="/ansok/filer.js"></script>
 <script src="/ansok/ansok.js"></script>
 </body>
 </html>

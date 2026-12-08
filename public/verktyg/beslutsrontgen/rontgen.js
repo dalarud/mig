@@ -184,8 +184,7 @@ Om du vill överklaga ska överklagandet ha kommit in till Migrationsverket inom
     if (!senaste) return;
     const t = 'Det här måste överklagandet bemöta:\n' + senaste.r.punkter.map(p => `${p.nr}. [${TYPER[p.t].gora}] ${p.m}`).join('\n') +
       (senaste.a.flaggor.length ? '\n\nAtt kontrollera:\n' + senaste.a.flaggor.map(f => `– ${f.rubrik}`).join('\n') : '');
-    await navigator.clipboard.writeText(t);
-    const b = document.getElementById('copy'); b.textContent = 'Kopierad ✓'; setTimeout(() => { b.textContent = 'Kopiera checklistan'; }, 1800);
+    window.VT.kopiera(t, document.getElementById('copy'), 'Kopiera checklistan');
   });
   if (new URLSearchParams(location.search).has('exempel')) { ta.value = EXEMPEL; kor(); }
 }
