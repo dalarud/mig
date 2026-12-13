@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /erbjudande/
+Disallow: /ansok/komplettera/
+
+Sitemap: https://vidare-vagledning.netlify.app/sitemap.xml
