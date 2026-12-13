@@ -9,9 +9,11 @@
   const { TJANSTER, kr } = window.VIDARE;
   const rows = document.getElementById('price-rows');
   if (rows) {
+    const en = document.documentElement.lang === 'en';
     const max = Math.max(...TJANSTER.map(t => t.pris));
-    rows.innerHTML = TJANSTER.map(t => `<tr><th>${t.namn}<span class="t">${t.tid}</span></th><td class="d">${t.kort}</td>
-      <td class="rng">${t.pris ? `<span class="range" style="width:${t.pris / max * 100}%"></span>` : '<span class="zero">alltid gratis</span>'}</td>
-      <td class="p">${t.pris === 0 ? '0 kr' : kr(t.pris)}</td></tr>`).join('');
+    const sek = v => new Intl.NumberFormat('en-GB').format(v) + ' SEK';
+    rows.innerHTML = TJANSTER.map(t => { const x = en && t.en ? { ...t, ...t.en } : t; return `<tr><th>${x.namn}<span class="t">${x.tid}</span></th><td class="d">${x.kort}</td>
+      <td class="rng">${t.pris ? `<span class="range" style="width:${t.pris / max * 100}%"></span>` : `<span class="zero">${en ? 'always free' : 'alltid gratis'}</span>`}</td>
+      <td class="p">${en ? sek(t.pris) : t.pris === 0 ? '0 kr' : kr(t.pris)}</td></tr>`; }).join('');
   }
 }

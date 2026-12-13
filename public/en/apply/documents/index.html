@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Send documents – Vidare</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/en/" class="logo" aria-label="Vidare, home"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migration guidance</span></a>
+    <a href="/en/" class="btn btn-ghost">← Back to home</a>
+  </div>
+</header>
+<main class="form-page">
+  <div class="wrap form-shell">
+    <aside class="form-aside">
+      <h1>Send documents.</h1>
+      <p>Here you add documents to a case you have already submitted.</p>
+      <div class="assure"><b>The link is personal.</b> It only works for your case and for a limited time. Do not share it with others.</div>
+    </aside>
+    <div class="panel">
+      <div class="form-meta"><span>Vidare · Additional documents</span><span id="refno"></span></div>
+      <div id="bad" hidden>
+        <h2>The link does not work.</h2>
+        <p id="bad-msg">The link is incomplete or has expired.</p>
+        <p class="muted">Reply to the message where you got the link and I will send a new one. You can also <a href="/en/apply/">send a new application</a> and write your reference number in the description.</p>
+      </div>
+      <div id="ok" hidden>
+        <h2>Add what is missing.</h2>
+        <div id="have"></div>
+        <div class="tips">
+          <b>How to make them readable</b>
+          <ul><li>Use your phone: paper flat, in daylight, the whole page visible.</li><li>Several pages are fine as several photos or as one PDF.</li><li>PDF, JPG, PNG, HEIC or Word. At most <span data-maxfil>10 MB</span> per file. Large photos are shrunk automatically.</li></ul>
+        </div>
+        <div class="docs" id="docs"></div>
+        <div class="alert err" id="error" role="alert"></div>
+        <div class="form-nav"><span class="muted" id="until"></span><button type="button" class="btn btn-primary" id="send">Send the documents <span class="arrow">→</span></button></div>
+        <div id="upload-status"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/modell.js"></script>
+<script src="/ansok/filer.js"></script>
+<script src="/ansok/komplettera/komplettera.js"></script>
+</body>
+</html>

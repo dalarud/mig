@@ -611,3 +611,38 @@ textarea { min-height: 150px; resize: vertical; }
   .offer-table th { font-size: .7rem; }
   .offer-sum { max-width: none; }
 }
+
+/* ---------- Svarssidor (guider) ---------- */
+.article { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0 64px; padding-bottom: 96px; }
+.article .crumbs { grid-column: 1 / -1; }
+.article-head { grid-column: 1 / -1; padding: 40px 0 32px; border-bottom: 1.5px solid var(--ink); margin-bottom: 40px; }
+.article-head h1 { font-size: clamp(2.5rem, 5vw, 4.4rem); max-width: 16em; }
+.article-head .lead { font-size: 1.2rem; max-width: 40em; margin: 22px 0 0; }
+.article-head .meta { font: .8rem var(--mono); color: var(--muted); margin: 18px 0 0; }
+.article-head .meta a { color: inherit; }
+.article-body { max-width: 68ch; font-size: 1.05rem; }
+.article-body h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin: 44px 0 12px; }
+.article-body h2:first-child { margin-top: 0; }
+.article-body ul, .article-body ol { padding-left: 1.25em; }
+.article-body li { margin-bottom: 8px; }
+.article-body a { color: var(--pen); }
+.article-body .fine { color: var(--muted); font-size: .9rem; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sources { font-size: .9rem; color: var(--muted); }
+.sources ul { margin: 6px 0 0; }
+.sources a { color: var(--muted); }
+.related { align-self: start; position: sticky; top: 96px; border-top: 1.5px solid var(--ink); padding-top: 14px; }
+.related b { font: .8rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: block; margin-bottom: 8px; }
+.related a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); font-family: var(--serif); font-size: 1.25rem; line-height: 1.15; }
+.related a:hover span { text-decoration: underline; }
+.related i { color: var(--pen); font-style: normal; }
+.guide-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; padding: 24px 0 96px; }
+.guide-card { display: block; padding: 28px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.guide-card h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+.guide-card p { color: var(--ink-2); margin: 10px 0 12px; }
+.guide-card .go { color: var(--pen); font-weight: 600; }
+.guide-card:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; }
+@media (max-width: 900px) {
+  .article { grid-template-columns: minmax(0, 1fr); }
+  .related { position: static; margin-top: 48px; }
+  .guide-list { grid-template-columns: minmax(0, 1fr); }
+}

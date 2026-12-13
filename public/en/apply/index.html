@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply for help – Vidare</title>
+<meta name="description" content="Apply for a free assessment of your Swedish residence permit, visa or citizenship case. Tell me what happened and upload the decision and other documents.">
+<link rel="canonical" href="https://vidare-vagledning.netlify.app/en/apply/">
+<link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/ansok/">
+<link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/apply/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vidare">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Apply for help – Vidare">
+<meta property="og:description" content="Apply for a free assessment of your Swedish residence permit, visa or citizenship case. Tell me what happened and upload the decision and other documents.">
+<meta property="og:url" content="https://vidare-vagledning.netlify.app/en/apply/">
+<meta property="og:image" content="https://vidare-vagledning.netlify.app/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="/en/" class="logo" aria-label="Vidare, home"><span class="logo-word">Vidare<i>.</i></span><span class="logo-sub">Migration guidance</span></a>
+    <a href="/en/" class="btn btn-ghost">← Back to home</a>
+  </div>
+</header>
+
+<main class="form-page">
+  <div class="wrap form-shell">
+    <aside class="form-aside">
+      <h1>Apply for an assessment.</h1>
+      <p>It takes about ten minutes. The assessment is free and you are not committing to anything.</p>
+      <ol class="progress" id="progress">
+        <li class="active"><span class="dot">1</span>Your case</li>
+        <li><span class="dot">2</span>What happened</li>
+        <li><span class="dot">3</span>Documents</li>
+        <li><span class="dot">4</span>Your situation</li>
+        <li><span class="dot">5</span>Contact and send</li>
+      </ol>
+      <div class="assure"><b>Your information is protected.</b> Only I read it, and it is used only to assess your case. Documents are deleted together with the case.</div>
+      <p class="muted" style="font-size:.9rem;margin-top:1rem">You can write in English. <a href="/ansok/" hreflang="sv" lang="sv">På svenska</a></p>
+    </aside>
+
+    <div class="panel">
+      <div class="form-meta"><span>Vidare · Application for assessment</span><span id="stepno">Part 1 of 5</span></div>
+      <form id="form" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="source" id="source">
+
+        <!-- 1 Case -->
+        <fieldset class="fstep active" data-step="1">
+          <h2>What is your case about?</h2>
+          <div class="field">
+            <span class="label">Type of case</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="type" value="avslag-ut"><span>Residence permit<small>Refusal or new application</small></span></label>
+              <label class="choice"><input type="radio" name="type" value="familj"><span>Family<small>Spouse, partner, children</small></span></label>
+              <label class="choice"><input type="radio" name="type" value="visum"><span>Visa<small>Visits up to 90 days</small></span></label>
+              <label class="choice"><input type="radio" name="type" value="medborgarskap"><span>Citizenship</span></label>
+              <label class="choice"><input type="radio" name="type" value="arbetstillstand"><span>Work permit</span></label>
+              <label class="choice"><input type="radio" name="type" value="studier"><span>Studies</span></label>
+              <label class="choice"><input type="radio" name="type" value="forlangning"><span>Extension</span></label>
+              <label class="choice"><input type="radio" name="type" value="overklagande"><span>Other appeal</span></label>
+              <label class="choice"><input type="radio" name="type" value="annat"><span>Other or not sure</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Where does the case stand?</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="stage" value="fore-ansokan"><span>Not applied yet<small>Want to get it right from the start</small></span></label>
+              <label class="choice"><input type="radio" name="stage" value="vantar"><span>Waiting for a decision<small>Or have been asked questions by the authority</small></span></label>
+              <label class="choice"><input type="radio" name="stage" value="beslut"><span>Have a decision<small>Refusal or dismissal</small></span></label>
+              <label class="choice"><input type="radio" name="stage" value="overklagat"><span>Have appealed<small>Now with a court</small></span></label>
+              <label class="choice"><input type="radio" name="stage" value="laga-kraft"><span>Decision is final<small>Can no longer be appealed</small></span></label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="authority">Authority or court</label>
+              <select id="authority" name="authority"><option value="">Choose</option><option value="Migrationsverket">Swedish Migration Agency (Migrationsverket)</option><option value="Ambassad / generalkonsulat">Embassy / consulate</option><option value="Migrationsdomstol">Migration Court</option><option value="Migrationsöverdomstolen">Migration Court of Appeal</option><option value="Annan / vet inte">Other / not sure</option></select></div>
+            <div class="field"><label for="caseNumber">Case or decision number <span class="muted">(if you have one)</span></label><input id="caseNumber" name="caseNumber" type="text" maxlength="60"></div>
+          </div>
+          <div class="row" id="dates" hidden>
+            <div class="field"><label for="servedDate">Day you received the decision</label><input id="servedDate" name="servedDate" type="date"></div>
+            <div class="field"><label for="deadline">Last day to appeal <span class="muted">(stated in the decision)</span></label><input id="deadline" name="deadline" type="date"></div>
+          </div>
+          <div class="row" id="applied" hidden>
+            <div class="field"><label for="appliedDate">Day you applied <span class="muted">(roughly is fine)</span></label><input id="appliedDate" name="appliedDate" type="date"></div>
+          </div>
+          <div class="alert warn" id="deadline-warn" role="status"></div>
+        </fieldset>
+
+        <!-- 2 What happened -->
+        <fieldset class="fstep" data-step="2">
+          <h2>Tell me in your own words.</h2>
+          <div class="guide" id="guide"></div>
+          <div class="field">
+            <label for="description">What has happened, and what worries you?</label>
+            <p class="hint">Write it as you would tell someone. It does not have to be perfect. Do not write your personal identity number here.</p>
+            <textarea id="description" name="description" minlength="20" maxlength="8000"></textarea>
+            <div class="counter" id="desc-count"></div>
+          </div>
+          <div class="field"><label for="goal">What do you want to achieve?</label><textarea id="goal" name="goal" style="min-height:90px" maxlength="2000"></textarea></div>
+          <div class="field">
+            <span class="label">Is someone already helping you?</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="hasCounsel" value="nej"><span>No</span></label>
+              <label class="choice"><input type="radio" name="hasCounsel" value="offentligt"><span>Public counsel</span></label>
+              <label class="choice"><input type="radio" name="hasCounsel" value="annat"><span>A lawyer or someone else</span></label>
+            </div>
+          </div>
+          <div class="alert info" id="counsel-info">If you have public counsel, they represent you. I can still give guidance alongside. Feel free to write what you are missing.</div>
+        </fieldset>
+
+        <!-- 3 Documents -->
+        <fieldset class="fstep" data-step="3">
+          <h2>Add your documents.</h2>
+          <p class="muted">Based on your case, these are usually needed. Start with the ones marked most important. Anything missing can be sent later.</p>
+          <div class="tips">
+            <b>How to make them readable</b>
+            <ul><li>Use your phone: paper flat, in daylight, the whole page visible.</li><li>Several pages are fine as several photos or as one PDF.</li><li>PDF, JPG, PNG, HEIC or Word. At most <span data-maxfil>10 MB</span> per file and 15 files. Large photos are shrunk automatically.</li></ul>
+          </div>
+          <div class="docs" id="docs"></div>
+          <p class="hint" id="docs-total"></p>
+          <div class="alert info show">Don't have the documents to hand? Send the application anyway. If I need anything more, you will get a secure link where you can add it later.</div>
+        </fieldset>
+
+        <!-- 4 Situation -->
+        <fieldset class="fstep" data-step="4">
+          <h2>Your situation.</h2>
+          <p class="muted">I look at your whole situation, not just income, when I set a fair price or offer help for free. You do not need to show any proof.</p>
+          <div class="field">
+            <span class="label">Who pays for the help?</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="payer" value="jag"><span>Myself</span></label>
+              <label class="choice"><input type="radio" name="payer" value="anhorig"><span>A relative in Sweden</span></label>
+              <label class="choice"><input type="radio" name="payer" value="arbetsgivare"><span>An employer</span></label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="householdAdults">Adults in the household</label><input id="householdAdults" name="householdAdults" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <div class="field"><label for="householdChildren">Children in the household</label><input id="householdChildren" name="householdChildren" type="number" min="0" max="20" value="0" inputmode="numeric"></div>
+          </div>
+          <div class="field" id="income-field">
+            <span class="label">Roughly how much do you have left to live on per month, after rent?</span>
+            <p class="hint">Per adult in the household, in Swedish kronor (SEK). A rough figure is enough.</p>
+            <div class="choices two" id="income-bands"></div>
+          </div>
+          <div class="field">
+            <span class="label">Do any of these apply? <span class="muted">(optional)</span></span>
+            <div id="factors"></div>
+          </div>
+          <div class="field"><label for="situation">Anything else I should know about your situation? <span class="muted">(optional)</span></label><textarea id="situation" name="situation" style="min-height:80px" maxlength="2000"></textarea></div>
+          <label class="check"><input type="checkbox" name="requestFree" id="requestFree"><span>I would like you to consider whether I can get help <b>free of charge</b>.</span></label>
+          <div class="field" id="freeReason-wrap" hidden><label for="freeReason">Briefly tell me why <span class="muted">(optional)</span></label><textarea id="freeReason" name="freeReason" style="min-height:90px" maxlength="2000"></textarea></div>
+        </fieldset>
+
+        <!-- 5 Contact -->
+        <fieldset class="fstep" data-step="5">
+          <h2>How can I reach you?</h2>
+          <div class="row">
+            <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120"></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="phone">Phone <span class="muted">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+            <div class="field"><label for="country">Country you are in</label><input id="country" name="country" type="text" autocomplete="country-name" maxlength="80"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="language">Preferred language</label><input id="language" name="language" type="text" value="English" placeholder="e.g. English, Swedish, Arabic" maxlength="60"></div>
+            <div class="field"><label for="contactPref">I prefer</label><select id="contactPref" name="contactPref"><option value="e-post">Email</option><option value="telefon">Phone</option><option value="video">Video call</option></select></div>
+          </div>
+          <div class="summary" id="summary"></div>
+          <label class="check"><input type="checkbox" name="consent" id="consent"><span>I consent to Vidare processing the information and documents, including sensitive information I provide myself, in order to assess my case. I can withdraw my consent at any time. <a href="/integritet.html" target="_blank" rel="noopener">Read the privacy policy</a> (in Swedish).</span></label>
+          <label class="check"><input type="checkbox" id="understand"><span>I understand that Vidare is not a law firm and that no one can guarantee the outcome of my case.</span></label>
+        </fieldset>
+
+        <div class="alert err" id="error" role="alert"></div>
+        <div class="form-nav">
+          <button type="button" class="btn btn-ghost" id="back" style="visibility:hidden">← Back</button>
+          <button type="button" class="btn btn-primary" id="next">Continue <span class="arrow">→</span></button>
+        </div>
+      </form>
+
+      <div class="done-box" id="done" hidden>
+        <h2>Thank you. Your application has been received.</h2>
+        <p class="muted">Your reference number is</p>
+        <div class="ref" id="ref"></div>
+        <div id="upload-status"></div>
+        <h3 class="next-h">What happens next</h3>
+        <ol class="next-steps">
+          <li><b>I read everything personally</b> within three working days, sooner if a deadline is close.</li>
+          <li><b>You get a written reply</b> on how I can help and what it costs, or that it is free. If I cannot help, I will tell you where you can turn instead.</li>
+          <li><b>You decide</b> whether to go ahead. Nothing happens unless you say yes.</li>
+        </ol>
+        <p class="muted" style="font-size:.9rem">Keep the reference number. If you have a deadline, do not wait for me: a short appeal can be submitted in time and added to later.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/modell.js"></script>
+<script src="/verktyg/verktyg.js"></script>
+<script src="/ansok/filer.js"></script>
+<script src="/ansok/ansok.js"></script>
+</body>
+</html>

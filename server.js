@@ -137,6 +137,24 @@ function sendNotice(ref, kind) {
   }
 }
 function receipt(c) {
+  if (c.applicant.ui === 'en') return mail(c.applicant.email, `Your application has been received (${c.ref})`,
+`Hello,
+
+Thank you for your application to Vidare. It has been received and your reference number is ${c.ref}.
+
+What happens next:
+1. I read everything personally within three working days, sooner if a deadline is close.
+2. You get a written reply on how I can help and what it costs, or that it is free. If I cannot help, I will tell you where you can turn instead.
+3. You decide whether to go ahead. Nothing happens unless you say yes.
+
+If you have a deadline, do not wait for me. A short appeal can be submitted in time and added to later.
+
+Do not send documents in reply to this email. If I need more documents, you will get a secure link.
+
+If you did not send an application, you can ignore this email.
+
+Kind regards
+Vidare – migration guidance${SITE_URL ? '\n' + SITE_URL : ''}`);
   return mail(c.applicant.email, `Din ansökan har kommit fram (${c.ref})`,
 `Hej,
 
@@ -355,14 +373,14 @@ async function api(req, res, url) {
     if (b.website) return send(res, 200, { ok: true, ref: 'V-0000-000000' }); // honungsfälla mot spam
     const name = str(b.name, 120), email = str(b.email, 200), description = str(b.description, 8000);
     if (!name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || description.length < 20 || b.consent !== true) {
-      return send(res, 422, { error: 'Fyll i namn, giltig e-post, en beskrivning (minst 20 tecken) och lämna samtycke.' });
+      return send(res, 422, { error: b.ui === 'en' ? 'Enter your name, a valid email, a description (at least 20 characters) and give consent.' : 'Fyll i namn, giltig e-post, en beskrivning (minst 20 tecken) och lämna samtycke.' });
     }
     const now = new Date().toISOString();
     const c = {
       ref: newRef(), createdAt: now, updatedAt: now, status: 'ny',
       applicant: {
         name, email, phone: str(b.phone, 40), language: str(b.language, 60), country: str(b.country, 80),
-        contactPref: str(b.contactPref, 20),
+        contactPref: str(b.contactPref, 20), ...(b.ui === 'en' ? { ui: 'en' } : {}),
       },
       case: {
         type: CASE_TYPES.includes(b.type) ? b.type : 'annat',
@@ -377,7 +395,7 @@ async function api(req, res, url) {
         situation: str(b.situation, 2000), requestFree: !!b.requestFree, freeReason: str(b.freeReason, 2000),
       },
       assessment: null, offer: null, notes: [], files: [],
-      log: [{ at: now, text: 'Ansökan inkom via webbplatsen' }],
+      log: [{ at: now, text: b.ui === 'en' ? 'Ansökan inkom via webbplatsen (engelska formuläret)' : 'Ansökan inkom via webbplatsen' }],
     };
     const upload = grant(c, UPLOAD_HOURS);
     db.cases.push(c); save();

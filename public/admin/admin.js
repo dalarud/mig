@@ -150,7 +150,7 @@ function renderDetail() {
         <div><span>Ombud/biträde</span>${esc({ nej: 'Nej', offentligt: 'Offentligt biträde', annat: 'Advokat/annan' }[c.case.hasCounsel] || '–')}</div>
         <div><span>Kom via</span>${esc(c.case.source || 'webbplatsen')}</div>
         <div><span>Kontakt</span>${esc(c.applicant.email)}${c.applicant.phone ? '<br>' + esc(c.applicant.phone) : ''}</div>
-        <div><span>Språk · land · föredrar</span>${esc([c.applicant.language, c.applicant.country, c.applicant.contactPref].filter(Boolean).join(' · ') || '–')}</div>
+        <div><span>Språk · land · föredrar</span>${c.applicant.ui === 'en' ? '<b>Engelska formuläret</b> · ' : ''}${esc([c.applicant.language, c.applicant.country, c.applicant.contactPref].filter(Boolean).join(' · ') || '–')}</div>
       </div>
     </div>
     <div class="d-sec"><h3>Beskrivning</h3><div class="quote">${esc(c.case.description)}</div>
@@ -229,6 +229,21 @@ function renderDocs(c) {
 }
 function komplText(c, link, until) {
   const missing = docCheck(c).filter(d => !d.n);
+  if (c.applicant.ui === 'en') {
+    const en = Object.fromEntries(V.dokumentFor(c.case.type, c.case.stage, 'en').map(d => [d.id, d.namn]));
+    return `Hello ${c.applicant.name.split(' ')[0]},
+
+Thank you for your application (ref. ${c.ref}). To assess your case I need ${missing.length ? 'the following' : 'a few more documents'}:
+${missing.map(d => `  • ${en[d.id] || d.namn}`).join('\n')}
+
+You can upload them here:
+${link}
+
+The link is personal and valid until ${new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. Photos taken with a phone in daylight are fine, as long as the whole page is visible.
+
+Kind regards
+Vidare – migration guidance`;
+  }
   return `Hej ${c.applicant.name.split(' ')[0]},
 
 Tack för din ansökan (ref. ${c.ref}). För att kunna bedöma ditt ärende behöver jag ${missing.length ? 'följande' : 'några fler dokument'}:
@@ -491,12 +506,12 @@ function bindDetail(c) {
   }));
   $('#kompl').addEventListener('click', async () => {
     const j = await api(`/api/arenden/${c.ref}/komplettering`, { method: 'POST' });
-    const link = new URL(`../ansok/komplettera/index.html#${c.ref}.${j.key}`, location.href).href;
+    const link = new URL(`../${c.applicant.ui === 'en' ? 'en/apply/documents' : 'ansok/komplettera'}/index.html#${c.ref}.${j.key}`, location.href).href;
     $('#kompl-out').innerHTML = `<div class="field" style="margin-top:12px"><label for="kompl-msg">Meddelande att skicka</label>
       <textarea id="kompl-msg" class="offer-text" style="min-height:220px">${esc(komplText(c, link, j.until))}</textarea></div>
       <div class="actions">${state.mail ? '<button class="btn btn-primary small" id="kompl-send">Skicka med e-post</button>' : ''}<button class="btn btn-ghost small" id="kompl-copy">Kopiera meddelandet</button><a class="btn btn-ghost small" href="${esc(link)}" target="_blank" rel="noopener">Öppna länken</a></div>
       <p class="muted" style="font-size:.8rem">Länken visas bara nu. Skapar du en ny slutar den här att gälla.</p>`;
-    $('#kompl-send')?.addEventListener('click', e => sendMail(e.target, `Dokument till ditt ärende (${c.ref})`, $('#kompl-msg').value));
+    $('#kompl-send')?.addEventListener('click', e => sendMail(e.target, c.applicant.ui === 'en' ? `Documents for your case (${c.ref})` : `Dokument till ditt ärende (${c.ref})`, $('#kompl-msg').value));
     $('#kompl-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('#kompl-msg').value); toast('Kopierat'); } catch { toast('Markera texten och kopiera'); }
     });

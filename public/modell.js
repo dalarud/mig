@@ -6,13 +6,13 @@
   // Låga trösklar: symboliska slutpriser för privatpersoner. Avgiften ska
   // aldrig vara skälet till att någon avstår (momsbefriad verksamhet – se KONCEPT.md).
   const TJANSTER = [
-    { id: 'bedomning', namn: 'Första bedömning', kort: 'Jag läser din ansökan och svarar om, hur och till vilket pris jag kan hjälpa.', pris: 0, alltidGratis: true, tid: '≈ 30 min' },
-    { id: 'samtal', namn: 'Vägledningssamtal', kort: '30 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 200, tid: '30 min' },
-    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 400, tid: '≈ 1,5 h' },
-    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 500, tid: '≈ 2,5 h' },
-    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 700, tid: '≈ 4 h' },
-    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande med bevisning och argument i rätt ordning.', pris: 900, tid: '≈ 6 h' },
-    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 12 timmar.', pris: 1900, tid: '≤ 12 h' },
+    { id: 'bedomning', namn: 'Första bedömning', kort: 'Jag läser din ansökan och svarar om, hur och till vilket pris jag kan hjälpa.', pris: 0, alltidGratis: true, tid: '≈ 30 min', en: { namn: 'First assessment', kort: 'I read your application and tell you whether, how and at what price I can help.', tid: '≈ 30 min' } },
+    { id: 'samtal', namn: 'Vägledningssamtal', kort: '30 minuter per video eller telefon. Vi går igenom ditt ärende och dina möjligheter.', pris: 200, tid: '30 min', en: { namn: 'Guidance call', kort: '30 minutes by video or phone. We go through your case and your options.', tid: '30 min' } },
+    { id: 'granskning', namn: 'Granskning inför ansökan', kort: 'Jag går igenom din ansökan om visum, uppehållstillstånd eller medborgarskap innan du skickar in den.', pris: 400, tid: '≈ 1,5 h', en: { namn: 'Review before you apply', kort: 'I go through your visa, residence permit or citizenship application before you submit it.', tid: '≈ 1.5 h' } },
+    { id: 'beslut', namn: 'Beslutsgenomgång', kort: 'Skriftlig analys av ditt beslut: hur det är byggt, var det är svagt och vad du kan göra.', pris: 500, tid: '≈ 2,5 h', en: { namn: 'Decision review', kort: 'A written analysis of your decision: how it is built, where it is weak and what you can do.', tid: '≈ 2.5 h' } },
+    { id: 'yttrande', namn: 'Yttrande eller komplettering', kort: 'Jag formulerar ett yttrande eller en komplettering till myndighet eller domstol.', pris: 700, tid: '≈ 4 h', en: { namn: 'Statement or supplement', kort: 'I draft a statement or a supplement to the agency or the court.', tid: '≈ 4 h' } },
+    { id: 'overklagande', namn: 'Överklagande', kort: 'Ett färdigt, välgrundat överklagande med bevisning och argument i rätt ordning.', pris: 900, tid: '≈ 6 h', en: { namn: 'Appeal', kort: 'A complete, well-founded appeal with evidence and arguments in the right order.', tid: '≈ 6 h' } },
+    { id: 'helhet', namn: 'Ärendestöd hela vägen', kort: 'Jag är ditt ombud genom ärendet: kontakter, skrivelser och uppföljning, upp till 12 timmar.', pris: 1900, tid: '≤ 12 h', en: { namn: 'Support all the way', kort: 'I represent you through the case: contacts, letters and follow-up, up to 12 hours.', tid: '≤ 12 h' } },
   ];
 
   // Prisnivåer – andel av standardpris.
@@ -26,23 +26,23 @@
 
   // Betalningsförmåga: kvar att leva på per vuxen och månad, efter boendekostnad.
   const INKOMSTBAND = [
-    { id: 'A', namn: 'Under 6 000 kr', text: 'Mycket begränsade marginaler (t.ex. dagersättning, försörjningsstöd, ingen inkomst)' },
-    { id: 'B', namn: '6 000 – 12 000 kr', text: 'Små marginaler' },
-    { id: 'C', namn: '12 000 – 20 000 kr', text: 'Viss marginal' },
-    { id: 'D', namn: 'Över 20 000 kr', text: 'God marginal' },
-    { id: 'E', namn: 'Arbetsgivare/företag betalar', text: 'Ett företag eller en organisation står för kostnaden' },
+    { id: 'A', namn: 'Under 6 000 kr', text: 'Mycket begränsade marginaler (t.ex. dagersättning, försörjningsstöd, ingen inkomst)', en: { namn: 'Under 6,000 SEK', text: 'Very limited margins (e.g. daily allowance, income support, no income)' } },
+    { id: 'B', namn: '6 000 – 12 000 kr', text: 'Små marginaler', en: { namn: '6,000 – 12,000 SEK', text: 'Small margins' } },
+    { id: 'C', namn: '12 000 – 20 000 kr', text: 'Viss marginal', en: { namn: '12,000 – 20,000 SEK', text: 'Some margin' } },
+    { id: 'D', namn: 'Över 20 000 kr', text: 'God marginal', en: { namn: 'Over 20,000 SEK', text: 'Good margin' } },
+    { id: 'E', namn: 'Arbetsgivare/företag betalar', text: 'Ett företag eller en organisation står för kostnaden', en: { namn: 'An employer or company pays', text: 'A company or organisation covers the cost' } },
   ];
 
   // Omständigheter som påverkar betalningsförmågan utöver inkomsten.
   // steg < 0 sänker bandet (mer stöd), steg > 0 höjer det.
   const FAKTORER = [
-    { id: 'barn', namn: 'Försörjer barn eller andra anhöriga', steg: -1 },
-    { id: 'skulder', namn: 'Skulder hos Kronofogden eller betydande skulder', steg: -1 },
-    { id: 'utland', namn: 'Bor och betalar från ett land med betydligt lägre lönenivå', steg: -1 },
-    { id: 'kris', namn: 'Akut ekonomisk påfrestning (sjukdom, arbetslöshet, separation)', steg: -1 },
-    { id: 'ingenratt', namn: 'Saknar rätt att arbeta i Sverige just nu', steg: -1 },
-    { id: 'sponsor', namn: 'En anhörig med god ekonomi betalar', steg: 1 },
-    { id: 'buffert', namn: 'Har sparade medel som täcker kostnaden', steg: 1 },
+    { id: 'barn', namn: 'Försörjer barn eller andra anhöriga', steg: -1, en: { namn: 'I support children or other relatives' } },
+    { id: 'skulder', namn: 'Skulder hos Kronofogden eller betydande skulder', steg: -1, en: { namn: 'Debts with the Enforcement Authority or significant debts' } },
+    { id: 'utland', namn: 'Bor och betalar från ett land med betydligt lägre lönenivå', steg: -1, en: { namn: 'I live and pay from a country with much lower wages' } },
+    { id: 'kris', namn: 'Akut ekonomisk påfrestning (sjukdom, arbetslöshet, separation)', steg: -1, en: { namn: 'Acute financial strain (illness, unemployment, separation)' } },
+    { id: 'ingenratt', namn: 'Saknar rätt att arbeta i Sverige just nu', steg: -1, en: { namn: 'I am not allowed to work in Sweden right now' } },
+    { id: 'sponsor', namn: 'En anhörig med god ekonomi betalar', steg: 1, en: { namn: 'A relative with good finances is paying' } },
+    { id: 'buffert', namn: 'Har sparade medel som täcker kostnaden', steg: 1, en: { namn: 'I have savings that cover the cost' } },
   ];
   const BANDORDNING = ['A', 'B', 'C', 'D'];
   /** Föreslår band utifrån självskattad marginal + omständigheter. */
@@ -233,26 +233,26 @@
   // Används både i ansökan (checklista att ladda upp mot) och på baksidan
   // (vad som har kommit in och vad som saknas).
   const DOK = {
-    beslut:     { namn: 'Beslutet du har fått', varfor: 'Hela beslutet, alla sidor. Det är det viktigaste dokumentet, för det är skälen i beslutet som ska bemötas.' },
-    delgivning: { namn: 'Det som visar när du fick beslutet', varfor: 'Delgivningskvitto, kuvert med poststämpel eller mejlet med beslutet. Det avgör när fristen går ut.' },
-    ansokan:    { namn: 'Din ansökan och det du skickade in', varfor: 'Så att jag ser samma underlag som myndigheten hade framför sig.' },
-    kvitto:     { namn: 'Kvitto eller bekräftelse på ansökan', varfor: 'Visar vilket datum du ansökte. Det behövs för att räkna väntetiden.' },
-    begaran:    { namn: 'Brev eller frågor från myndigheten', varfor: 'Till exempel en begäran om komplettering eller kallelse till intervju. Svaret ska passa det som efterfrågas.' },
-    domstol:    { namn: 'Överklagandet och domstolens beslut eller dom', varfor: 'Visar vad som redan har prövats och vad domstolen grundade sig på.' },
-    id:         { namn: 'Pass eller id-handling', varfor: 'Sidan med foto och personuppgifter räcker.' },
-    visumskal:  { namn: 'Avslagsblanketten med ikryssade skäl', varfor: 'Ambassadens standardblankett. Rutorna som är ikryssade styr vad en ny ansökan måste visa.' },
-    inbjudan:   { namn: 'Inbjudan och resplan', varfor: 'Vem du ska besöka, varför och hur länge.' },
-    atervand:   { namn: 'Det som binder dig till hemlandet', varfor: 'Anställningsintyg med beviljad ledighet, studieintyg, familj, egendom. Det väger tungt i visumärenden.' },
-    medel:      { namn: 'Kontoutdrag eller bevis på medel', varfor: 'Visar att resan och vistelsen är finansierad, av dig eller av den som bjuder in.' },
-    relation:   { namn: 'Det som visar er relation', varfor: 'Vigselbevis, bilder från olika tillfällen, kommunikation över tid. Några tydliga exempel räcker, inte allt.' },
-    forsorjning:{ namn: 'Försörjning och bostad i Sverige', varfor: 'Anställningsbevis, lönespecifikationer och hyreskontrakt för den som bor i Sverige, om försörjningskrav gäller.' },
-    barn:       { namn: 'Barnens födelsebevis', varfor: 'Om barn berörs. Barnets bästa ska alltid vägas in.' },
-    anstallning:{ namn: 'Anställningserbjudande och anställningsavtal', varfor: 'Lön, omfattning och villkor jämförs med kraven för arbetstillstånd.' },
-    lon:        { namn: 'Lönespecifikationer och försäkringar', varfor: 'Vid förlängning: visar att anställningen följt villkoren under hela tiden.' },
-    antagning:  { namn: 'Antagningsbesked och studieintyg', varfor: 'Visar att studierna är på heltid och pågår som de ska.' },
-    tidigare:   { namn: 'Tidigare beslut om tillstånd', varfor: 'Visar vilket tillstånd du har haft och på vilken grund.' },
-    vistelse:   { namn: 'Det som visar din tid i Sverige', varfor: 'Till exempel personbevis eller tidigare tillstånd. Hemvisttiden räknas noga i medborgarskapsärenden.' },
-    ovrigt:     { namn: 'Annat du tycker är viktigt', varfor: 'Intyg, utlåtanden eller annat som stöder det du berättar. Lägg bara med hälsouppgifter om de har betydelse för ärendet.' },
+    beslut:     { namn: 'Beslutet du har fått', varfor: 'Hela beslutet, alla sidor. Det är det viktigaste dokumentet, för det är skälen i beslutet som ska bemötas.', en: { namn: 'The decision you received', varfor: 'The whole decision, every page. It is the most important document, because the reasons in it are what must be answered.' } },
+    delgivning: { namn: 'Det som visar när du fick beslutet', varfor: 'Delgivningskvitto, kuvert med poststämpel eller mejlet med beslutet. Det avgör när fristen går ut.', en: { namn: 'What shows when you received the decision', varfor: 'Receipt of service, an envelope with a postmark or the email with the decision. It decides when the deadline expires.' } },
+    ansokan:    { namn: 'Din ansökan och det du skickade in', varfor: 'Så att jag ser samma underlag som myndigheten hade framför sig.', en: { namn: 'Your application and what you submitted', varfor: 'So that I see the same material the authority had in front of it.' } },
+    kvitto:     { namn: 'Kvitto eller bekräftelse på ansökan', varfor: 'Visar vilket datum du ansökte. Det behövs för att räkna väntetiden.', en: { namn: 'Receipt or confirmation of your application', varfor: 'Shows the date you applied. It is needed to count the waiting time.' } },
+    begaran:    { namn: 'Brev eller frågor från myndigheten', varfor: 'Till exempel en begäran om komplettering eller kallelse till intervju. Svaret ska passa det som efterfrågas.', en: { namn: 'Letters or questions from the authority', varfor: 'For example a request for more information or an interview summons. Your answer should match what is asked for.' } },
+    domstol:    { namn: 'Överklagandet och domstolens beslut eller dom', varfor: 'Visar vad som redan har prövats och vad domstolen grundade sig på.', en: { namn: 'The appeal and the court\'s decision or judgment', varfor: 'Shows what has already been examined and what the court based its decision on.' } },
+    id:         { namn: 'Pass eller id-handling', varfor: 'Sidan med foto och personuppgifter räcker.', en: { namn: 'Passport or ID document', varfor: 'The page with your photo and personal details is enough.' } },
+    visumskal:  { namn: 'Avslagsblanketten med ikryssade skäl', varfor: 'Ambassadens standardblankett. Rutorna som är ikryssade styr vad en ny ansökan måste visa.', en: { namn: 'The refusal form with the ticked reasons', varfor: 'The embassy\'s standard form. The ticked boxes decide what a new application must show.' } },
+    inbjudan:   { namn: 'Inbjudan och resplan', varfor: 'Vem du ska besöka, varför och hur länge.', en: { namn: 'Invitation and travel plan', varfor: 'Who you will visit, why and for how long.' } },
+    atervand:   { namn: 'Det som binder dig till hemlandet', varfor: 'Anställningsintyg med beviljad ledighet, studieintyg, familj, egendom. Det väger tungt i visumärenden.', en: { namn: 'What ties you to your home country', varfor: 'Employment certificate with approved leave, proof of studies, family, property. It weighs heavily in visa cases.' } },
+    medel:      { namn: 'Kontoutdrag eller bevis på medel', varfor: 'Visar att resan och vistelsen är finansierad, av dig eller av den som bjuder in.', en: { namn: 'Bank statements or proof of funds', varfor: 'Shows that the trip and the stay are financed, by you or by the person inviting you.' } },
+    relation:   { namn: 'Det som visar er relation', varfor: 'Vigselbevis, bilder från olika tillfällen, kommunikation över tid. Några tydliga exempel räcker, inte allt.', en: { namn: 'What shows your relationship', varfor: 'Marriage certificate, photos from different occasions, messages over time. A few clear examples are enough, not everything.' } },
+    forsorjning:{ namn: 'Försörjning och bostad i Sverige', varfor: 'Anställningsbevis, lönespecifikationer och hyreskontrakt för den som bor i Sverige, om försörjningskrav gäller.', en: { namn: 'Income and housing in Sweden', varfor: 'Employment contract, payslips and tenancy agreement for the person living in Sweden, if a maintenance requirement applies.' } },
+    barn:       { namn: 'Barnens födelsebevis', varfor: 'Om barn berörs. Barnets bästa ska alltid vägas in.', en: { namn: 'The children\'s birth certificates', varfor: 'If children are affected. The best interests of the child must always be considered.' } },
+    anstallning:{ namn: 'Anställningserbjudande och anställningsavtal', varfor: 'Lön, omfattning och villkor jämförs med kraven för arbetstillstånd.', en: { namn: 'Job offer and employment contract', varfor: 'Salary, hours and conditions are compared with the requirements for a work permit.' } },
+    lon:        { namn: 'Lönespecifikationer och försäkringar', varfor: 'Vid förlängning: visar att anställningen följt villkoren under hela tiden.', en: { namn: 'Payslips and insurance', varfor: 'For an extension: shows that the employment has met the conditions throughout.' } },
+    antagning:  { namn: 'Antagningsbesked och studieintyg', varfor: 'Visar att studierna är på heltid och pågår som de ska.', en: { namn: 'Admission letter and proof of studies', varfor: 'Shows that the studies are full-time and progressing as they should.' } },
+    tidigare:   { namn: 'Tidigare beslut om tillstånd', varfor: 'Visar vilket tillstånd du har haft och på vilken grund.', en: { namn: 'Previous permit decisions', varfor: 'Shows which permit you have had and on what basis.' } },
+    vistelse:   { namn: 'Det som visar din tid i Sverige', varfor: 'Till exempel personbevis eller tidigare tillstånd. Hemvisttiden räknas noga i medborgarskapsärenden.', en: { namn: 'What shows your time in Sweden', varfor: 'For example a population register extract or previous permits. Residence time is counted carefully in citizenship cases.' } },
+    ovrigt:     { namn: 'Annat du tycker är viktigt', varfor: 'Intyg, utlåtanden eller annat som stöder det du berättar. Lägg bara med hälsouppgifter om de har betydelse för ärendet.', en: { namn: 'Anything else you think is important', varfor: 'Certificates, statements or anything else that supports what you tell me. Only include health information if it matters for the case.' } },
   };
   const TYP_DOK = {
     'avslag-ut':     ['relation', 'forsorjning', 'barn', 'id'],
@@ -265,7 +265,7 @@
     overklagande:    ['id'],
     annat:           ['id'],
   };
-  function dokumentFor(typ, skede) {
+  function dokumentFor(typ, skede, sprak) {
     const efterBeslut = ['beslut', 'overklagat', 'laga-kraft'].includes(skede);
     const ids = [];
     if (efterBeslut) ids.push(typ === 'visum' ? 'visumskal' : 'beslut', 'delgivning');
@@ -274,7 +274,8 @@
     if (skede !== 'fore-ansokan') ids.push('ansokan');
     ids.push(...(TYP_DOK[typ] || TYP_DOK.annat));
     ids.push('ovrigt');
-    return [...new Set(ids)].map((id, i) => ({ id, ...DOK[id], viktig: efterBeslut ? i < 2 : i === 0 && skede === 'vantar' }));
+    // namnSv skickas alltid till servern, så att baksidans checklista känner igen dokumentet
+    return [...new Set(ids)].map((id, i) => ({ id, ...DOK[id], ...(sprak === 'en' && DOK[id].en ? DOK[id].en : {}), namnSv: DOK[id].namn, viktig: efterBeslut ? i < 2 : i === 0 && skede === 'vantar' }));
   }
 
   const kr = v => new Intl.NumberFormat('sv-SE').format(v) + ' kr';

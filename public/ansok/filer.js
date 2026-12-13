@@ -3,6 +3,15 @@
 // Används av ansökan och av kompletteringssidan.
 (function (root) {
   'use strict';
+  const EN = document.documentElement.lang === 'en';
+  const t = (sv, en) => EN ? en : sv;
+// Serverns felmeddelanden är på svenska
+const SERVER_EN = {
+  'Länken för uppladdning gäller inte längre. Be om en ny.': 'The upload link is no longer valid. Ask for a new one.',
+  'Filen är tom.': 'The file is empty.',
+  'Ärendet har nått gränsen på 40 MB.': 'The case has reached the 40 MB limit.',
+  'Filformatet stöds inte. Använd PDF, JPG, PNG, HEIC eller Word (.docx).': 'The file format is not supported. Use PDF, JPG, PNG, HEIC or Word (.docx).',
+};
   let MAX_FILE = 10 * 1024 * 1024;
   const MAX_FILES = 15, MAX_TOTAL = 40 * 1024 * 1024;
   const mb = b => Math.round(b / 1048576) + ' MB';
@@ -31,7 +40,7 @@
   const OK_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'docx'];
   const ACCEPT = '.pdf,.jpg,.jpeg,.png,.heic,.heif,.docx,application/pdf,image/jpeg,image/png,image/heic';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const size = b => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' kB' : (b / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  const size = b => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' kB' : (EN ? (b / 1024 / 1024).toFixed(1) : (b / 1024 / 1024).toFixed(1).replace('.', ',')) + ' MB';
   const ext = n => (n.split('.').pop() || '').toLowerCase();
 
   function mount(el, docs, opts = {}) {
@@ -48,11 +57,11 @@
       for (let f of list) {
         f = await shrink(f);
         const total = st.alreadyBytes + st.files.reduce((s, x) => s + x.file.size, 0);
-        if (!OK_EXT.includes(ext(f.name))) { msgs.push(`${f.name}: formatet stöds inte. Spara som PDF eller ta en bild (JPG).`); continue; }
-        if (f.size > MAX_FILE) { msgs.push(`${f.name} är ${size(f.size)}. Högst ${mb(MAX_FILE)} per fil – dela upp den eller ta bilder i lägre upplösning.`); continue; }
-        if (!f.size) { msgs.push(`${f.name} är tom.`); continue; }
-        if (st.already + st.files.length >= MAX_FILES) { msgs.push(`Högst ${MAX_FILES} filer. Samla gärna flera sidor i en PDF.`); break; }
-        if (total + f.size > MAX_TOTAL) { msgs.push('Det sammanlagda utrymmet (40 MB) är fullt.'); break; }
+        if (!OK_EXT.includes(ext(f.name))) { msgs.push(t(`${f.name}: formatet stöds inte. Spara som PDF eller ta en bild (JPG).`, `${f.name}: this format is not supported. Save it as a PDF or take a photo (JPG).`)); continue; }
+        if (f.size > MAX_FILE) { msgs.push(t(`${f.name} är ${size(f.size)}. Högst ${mb(MAX_FILE)} per fil – dela upp den eller ta bilder i lägre upplösning.`, `${f.name} is ${size(f.size)}. At most ${mb(MAX_FILE)} per file – split it or take photos at a lower resolution.`)); continue; }
+        if (!f.size) { msgs.push(t(`${f.name} är tom.`, `${f.name} is empty.`)); continue; }
+        if (st.already + st.files.length >= MAX_FILES) { msgs.push(t(`Högst ${MAX_FILES} filer. Samla gärna flera sidor i en PDF.`, `At most ${MAX_FILES} files. You can combine several pages into one PDF.`)); break; }
+        if (total + f.size > MAX_TOTAL) { msgs.push(t('Det sammanlagda utrymmet (40 MB) är fullt.', 'The total space (40 MB) is full.')); break; }
         if (st.files.some(x => x.file.name === f.name && x.file.size === f.size)) continue;
         st.files.push({ id: ++st.seq, file: f, kind: kindId, url: /^image\/(jpeg|png)$/.test(f.type) ? URL.createObjectURL(f) : '' });
       }
@@ -64,13 +73,13 @@
       el.innerHTML = st.docs.map(d => {
         const mine = st.files.filter(x => x.kind === d.id);
         return `<div class="doc ${mine.length ? 'has' : ''}" data-kind="${d.id}">
-          <div class="doc-h"><span class="doc-n">${esc(d.namn)}</span>${d.viktig ? '<span class="tag">Viktigast</span>' : ''}${mine.length ? `<span class="tag ok">${mine.length} ${mine.length === 1 ? 'fil' : 'filer'}</span>` : ''}</div>
+          <div class="doc-h"><span class="doc-n">${esc(d.namn)}</span>${d.viktig ? `<span class="tag">${t('Viktigast', 'Most important')}</span>` : ''}${mine.length ? `<span class="tag ok">${mine.length} ${mine.length === 1 ? t('fil', 'file') : t('filer', 'files')}</span>` : ''}</div>
           <p>${esc(d.varfor)}</p>
           ${mine.length ? `<ul class="doc-files">${mine.map(x => `<li>${x.url ? `<img src="${x.url}" alt="">` : `<span class="ft">${esc(ext(x.file.name).toUpperCase())}</span>`}
             <span class="fn">${esc(x.file.name)}</span><span class="fs">${size(x.file.size)}</span>
-            <button type="button" class="rm" data-rm="${x.id}" aria-label="Ta bort ${esc(x.file.name)}">Ta bort</button></li>`).join('')}</ul>` : ''}
-          <button type="button" class="btn btn-ghost small add" data-add="${d.id}">+ ${mine.length ? 'Lägg till fler' : 'Lägg till fil'}</button>
-          <span class="drop-hint">eller dra filen hit</span>
+            <button type="button" class="rm" data-rm="${x.id}" aria-label="${t('Ta bort', 'Remove')} ${esc(x.file.name)}">${t('Ta bort', 'Remove')}</button></li>`).join('')}</ul>` : ''}
+          <button type="button" class="btn btn-ghost small add" data-add="${d.id}">+ ${mine.length ? t('Lägg till fler', 'Add more') : t('Lägg till fil', 'Add file')}</button>
+          <span class="drop-hint">${t('eller dra filen hit', 'or drag the file here')}</span>
         </div>`;
       }).join('');
       if (opts.onChange) opts.onChange(st.files);
@@ -105,7 +114,8 @@
         st.files.forEach(f => { if (!ids.includes(f.kind)) f.kind = 'ovrigt'; });
         render();
       },
-      kindName: id => (st.docs.find(d => d.id === id) || { namn: 'Annat' }).namn,
+      kindName: id => (st.docs.find(d => d.id === id) || { namn: t('Annat', 'Other') }).namn,
+      kindSv: id => (st.docs.find(d => d.id === id) || { namnSv: 'Annat' }).namnSv || 'Annat',
       remove(fn) { st.files = st.files.filter(f => { if (fn(f)) { if (f.url) URL.revokeObjectURL(f.url); st.already++; st.alreadyBytes += f.file.size; return false; } return true; }); render(); },
       clear() { st.files.forEach(f => f.url && URL.revokeObjectURL(f.url)); st.files = []; render(); },
     };
@@ -120,10 +130,10 @@
       try {
         const r = await fetch(`/api/ansokan/${encodeURIComponent(ref)}/filer`, {
           method: 'POST', body: it.file,
-          headers: { 'Content-Type': 'application/octet-stream', 'X-Upload-Key': key, 'X-Filnamn': encodeURIComponent(it.file.name), 'X-Dokumenttyp': encodeURIComponent(it.kindName) },
+          headers: { 'Content-Type': 'application/octet-stream', 'X-Upload-Key': key, 'X-Filnamn': encodeURIComponent(it.file.name), 'X-Dokumenttyp': encodeURIComponent(it.kindSv || it.kindName) },
         });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'Uppladdningen misslyckades');
+        if (!r.ok) throw new Error((EN && SERVER_EN[j.error]) || j.error || t('Uppladdningen misslyckades', 'The upload failed'));
         res.push({ ok: true }); onStep(i, 'klar');
       } catch (e) {
         res.push({ ok: false, error: e.message }); onStep(i, 'fel', e.message);
@@ -133,14 +143,14 @@
   }
 
   function statusList(items) {
-    return `<ul class="up-list">${items.map((it, i) => `<li id="up-${i}" class="vantar"><span class="st">Väntar</span><span class="fn">${esc(it.file.name)}</span><span class="fs">${esc(it.kindName)}</span></li>`).join('')}</ul>`;
+    return `<ul class="up-list">${items.map((it, i) => `<li id="up-${i}" class="vantar"><span class="st">${t('Väntar', 'Waiting')}</span><span class="fn">${esc(it.file.name)}</span><span class="fs">${esc(it.kindName)}</span></li>`).join('')}</ul>`;
   }
   function setStatus(i, status, msg) {
     const li = document.getElementById('up-' + i); if (!li) return;
     li.className = status;
-    li.querySelector('.st').textContent = { skickar: 'Skickar …', klar: 'Mottagen', fel: 'Misslyckades' }[status] || status;
+    li.querySelector('.st').textContent = (EN ? { skickar: 'Sending …', klar: 'Received', fel: 'Failed' } : { skickar: 'Skickar …', klar: 'Mottagen', fel: 'Misslyckades' })[status] || status;
     if (msg) li.title = msg;
   }
 
-  root.FILER = { mount, upload, statusList, setStatus, size, esc, MAX_FILES };
+  root.FILER = { mount, upload, statusList, setStatus, size, esc, MAX_FILES, EN, t, serverMsg: m => (EN && SERVER_EN[m]) || m };
 })(window);
