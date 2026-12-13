@@ -83,6 +83,7 @@
     const x = load(), save = () => store.set(x);
     const authed = () => { try { return sessionStorage.getItem(SKEY) === '1'; } catch { return true; } };
 
+    if (path === '/api/grans') return json(200, { maxFile: 10 * 1048576, maxFiles: 15, maxTotal: 40 * 1048576 });
     if (m === 'POST' && path === '/api/ansokan') {
       if (!b.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '') || (b.description || '').trim().length < 20 || b.consent !== true) return json(422, { error: 'Fyll i namn, giltig e-post, en beskrivning (minst 20 tecken) och lämna samtycke.' });
       const c = mk(b); const upload = grant(c, 2); x.cases.push(c);

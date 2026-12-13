@@ -34,11 +34,14 @@ npm run demo   # valfritt: bygger en fristående demoversion i dist-demo/
 
 ## Dokument
 
-Sökande kan ladda upp PDF, JPG, PNG, HEIC och Word (.docx), högst 10 MB per fil, 15 filer och 40 MB per ärende. Servern kontrollerar filens innehåll, inte bara filändelsen. Uppladdning kräver en nyckel som gäller i två timmar efter ansökan, eller 14 dagar när du skapar en kompletteringslänk på baksidan. Raderas ärendet raderas dokumenten.
+Sökande kan ladda upp PDF, JPG, PNG, HEIC och Word (.docx), högst 10 MB per fil (4 MB på Netlify, där stora foton förminskas automatiskt i webbläsaren), 15 filer och 40 MB per ärende. Servern kontrollerar filens innehåll, inte bara filändelsen. Uppladdning kräver en nyckel som gäller i två timmar efter ansökan, eller 14 dagar när du skapar en kompletteringslänk på baksidan. Raderas ärendet raderas dokumenten.
 
 ## Skarp drift
 
-Se **[DRIFT.md](DRIFT.md)**: gratis drift i EU med Oracle Cloud, DuckDNS, automatisk HTTPS (Caddy), e-post via Brevo och dagliga säkerhetskopior. Installationen görs med `sudo bash deploy/installera.sh`.
+Se **[DRIFT.md](DRIFT.md)**. Två gratis vägar:
+
+- **Netlify** (enklast): koppla förrådet, sätt `ADMIN_PASSWORD`, klart. Sidorna i `public/` serveras direkt och API:t körs som funktionen `netlify/functions/api.mjs` med lagring i Netlify Blobs (`netlify/lagring.mjs`). Prova lokalt med `npm install && ADMIN_PASSWORD=test node scripts/netlify-lokal.mjs`.
+- **Egen server**: drift i EU med Oracle Cloud, DuckDNS, automatisk HTTPS (Caddy), e-post via Brevo och dagliga säkerhetskopior. Installationen görs med `sudo bash deploy/installera.sh`.
 
 Betalning slås på med `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET`. Utan dem faktureras den som accepterar ett erbjudande.
 

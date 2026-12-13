@@ -1,0 +1,28 @@
+# Netlify: sidorna i public/ serveras direkt, API:t körs som en funktion
+# (netlify/functions/api.mjs) med lagring i Netlify Blobs. Se DRIFT.md, avsnitt A.
+[build]
+  publish = "public"
+  command = "node -e \"require('./public/modell.js')\""
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["public/modell.js"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Strict-Transport-Security = "max-age=31536000"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data: blob:; frame-src blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

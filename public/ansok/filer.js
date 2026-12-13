@@ -3,7 +3,31 @@
 // Används av ansökan och av kompletteringssidan.
 (function (root) {
   'use strict';
-  const MAX_FILE = 10 * 1024 * 1024, MAX_FILES = 15, MAX_TOTAL = 40 * 1024 * 1024;
+  let MAX_FILE = 10 * 1024 * 1024;
+  const MAX_FILES = 15, MAX_TOTAL = 40 * 1024 * 1024;
+  const mb = b => Math.round(b / 1048576) + ' MB';
+  // Servern talar om hur stora filer den tar emot (olika beroende på var sidan körs).
+  const limits = fetch('/api/grans').then(r => r.ok ? r.json() : null).then(j => {
+    if (j && j.maxFile) MAX_FILE = j.maxFile;
+    document.querySelectorAll('[data-maxfil]').forEach(el => { el.textContent = mb(MAX_FILE); });
+  }).catch(() => {});
+
+  // Stora foton förminskas i webbläsaren innan de skickas, så att de ryms och går snabbare.
+  async function shrink(f) {
+    if (!/^image\/(jpeg|png)$/.test(f.type) || f.size <= MAX_FILE || !window.createImageBitmap) return f;
+    try {
+      const bmp = await createImageBitmap(f);
+      for (const [side, q] of [[2600, 0.85], [2000, 0.8], [1600, 0.72]]) {
+        const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+        const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+        if (blob && blob.size <= MAX_FILE) return new File([blob], f.name.replace(/\.(png|jpe?g)$/i, '') + '.jpg', { type: 'image/jpeg', lastModified: f.lastModified });
+      }
+    } catch { /* faller tillbaka på felmeddelandet nedan */ }
+    return f;
+  }
   const OK_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'docx'];
   const ACCEPT = '.pdf,.jpg,.jpeg,.png,.heic,.heif,.docx,application/pdf,image/jpeg,image/png,image/heic';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,12 +42,14 @@
     el.after(picker);
     let target = null;
 
-    function add(list, kindId) {
+    async function add(list, kindId) {
       const msgs = [];
-      for (const f of list) {
+      await limits;
+      for (let f of list) {
+        f = await shrink(f);
         const total = st.alreadyBytes + st.files.reduce((s, x) => s + x.file.size, 0);
         if (!OK_EXT.includes(ext(f.name))) { msgs.push(`${f.name}: formatet stöds inte. Spara som PDF eller ta en bild (JPG).`); continue; }
-        if (f.size > MAX_FILE) { msgs.push(`${f.name} är ${size(f.size)}. Högst 10 MB per fil – dela upp den eller ta bilder i lägre upplösning.`); continue; }
+        if (f.size > MAX_FILE) { msgs.push(`${f.name} är ${size(f.size)}. Högst ${mb(MAX_FILE)} per fil – dela upp den eller ta bilder i lägre upplösning.`); continue; }
         if (!f.size) { msgs.push(`${f.name} är tom.`); continue; }
         if (st.already + st.files.length >= MAX_FILES) { msgs.push(`Högst ${MAX_FILES} filer. Samla gärna flera sidor i en PDF.`); break; }
         if (total + f.size > MAX_TOTAL) { msgs.push('Det sammanlagda utrymmet (40 MB) är fullt.'); break; }

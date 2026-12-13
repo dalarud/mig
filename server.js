@@ -5,6 +5,9 @@
 // Start:  ADMIN_PASSWORD='ett-långt-lösenord' node server.js
 // Öppna:  http://localhost:3000  (publik)  och  http://localhost:3000/admin/  (baksida)
 //
+// Samma kod körs också som en funktion på Netlify (netlify/functions/api.mjs).
+// Då lagras ärenden och dokument i Netlify Blobs i stället för på disk.
+//
 // OBS: Detta är en fungerande prototyp. Ärendena innehåller känsliga
 // personuppgifter (GDPR art. 9). Kör den bakom HTTPS, med krypterad disk och
 // säkerhetskopior innan den används skarpt – se KONCEPT.md, avsnitt 8.
@@ -23,7 +26,15 @@ const FILE_DIR = path.join(DATA_DIR, 'filer');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_HOURS = 8;
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // sätts när servern ligger bakom Caddy
-const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+let SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+// Största fil per uppladdning. Netlify-funktioner tar emot högst 6 MB per anrop, därför 4 MB där.
+const MAX_FILE_MB = Number(process.env.MAX_FILE_MB) || 10;
+
+// Lagring: på disk som standard, eller en annan lagring (Netlify Blobs) via useStore().
+// Med en extern lagring läses ärendena in vid varje anrop och sparas när anropet är klart.
+let STORE = null;
+let LATER = null; // arbete som måste bli klart innan svaret skickas (serverlöst läge)
+const later = p => { if (LATER) LATER.push(p); return p; };
 
 // Affärsmodellen delas med webbläsaren: priser räknas alltid om här på servern.
 require('./public/modell.js');
@@ -92,9 +103,18 @@ const TYPNAMN = { 'avslag-ut': 'Uppehållstillstånd', overklagande: 'Överklaga
 const pending = new Map(); // ref -> timer
 function notifyOwner(ref, delayMs, kind) {
   if (!mailOn() || !MAIL.notify) return;
+  if (STORE) {
+    // Utan timers: skicka direkt, men högst ett mejl om nya dokument per tio minuter och ärende.
+    const c = db.cases.find(x => x.ref === ref); if (!c) return;
+    if (kind === 'dok' && Date.now() - (c.notifiedAt || 0) < 10 * 60_000) return;
+    c.notifiedAt = Date.now(); save();
+    return later(sendNotice(ref, kind));
+  }
   clearTimeout(pending.get(ref));
-  pending.set(ref, setTimeout(() => {
-    pending.delete(ref);
+  pending.set(ref, setTimeout(() => { pending.delete(ref); sendNotice(ref, kind); }, delayMs));
+}
+function sendNotice(ref, kind) {
+  {
     const c = db.cases.find(x => x.ref === ref); if (!c) return;
     const n = (c.files || []).length;
     let frist = '';
@@ -105,7 +125,7 @@ function notifyOwner(ref, delayMs, kind) {
     const SUBJ = { ny: `Ny ansökan ${ref}${c.case.deadline ? ' · frist ' + c.case.deadline : ''}`, dok: `Nya dokument i ${ref}`,
       accepterat: `${ref} har accepterat kostnadsfri hjälp`, faktura: `${ref} har accepterat – skicka faktura`, betalt: `${ref} har betalat` };
     const BODY = {
-      ny: `En ny ansökan har kommit in.\n\nReferens: ${ref}\nTyp: ${TYPNAMN[c.case.type] || c.case.type}${frist}\nDokument: ${n}`,
+      ny: `En ny ansökan har kommit in.\n\nReferens: ${ref}\nTyp: ${TYPNAMN[c.case.type] || c.case.type}${frist}\nDokument: ${n || (STORE ? 'laddas upp direkt efter ansökan, om den sökande har bifogat några' : 0)}`,
       dok: `Det har kommit in nya dokument i ${ref}. Ärendet har nu ${n} dokument.`,
       accepterat: `Den sökande har accepterat upplägget i ${ref}. Ärendet är nu aktivt.${frist}`,
       faktura: `Den sökande har accepterat erbjudandet i ${ref} (${c.offer && c.offer.total} kr). Betalning via Stripe är inte påslagen, så skicka en faktura. Ärendet är nu aktivt.${frist}`,
@@ -113,8 +133,8 @@ function notifyOwner(ref, delayMs, kind) {
     };
     const subject = SUBJ[kind], text = BODY[kind]
       + `\n\nÖppna baksidan: ${SITE_URL || ''}/admin/\n\n(Av hänsyn till de sökandes integritet innehåller det här mejlet inga personuppgifter.)`;
-    mail(MAIL.notify, subject, text);
-  }, delayMs));
+    return mail(MAIL.notify, subject, text);
+  }
 }
 function receipt(c) {
   return mail(c.applicant.email, `Din ansökan har kommit fram (${c.ref})`,
@@ -142,17 +162,51 @@ if (!ADMIN_PASSWORD) {
 }
 
 // ---------- Lagring (JSON-fil, atomisk skrivning) ----------
-fs.mkdirSync(FILE_DIR, { recursive: true, mode: 0o700 });
 function load() {
   try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch { return { cases: [], settings: { freeCasesPerMonth: 4 } }; }
 }
-let db = load();
+let db = { cases: [], settings: { freeCasesPerMonth: 4 } };
+let dirty = false;
 function save() {
+  if (STORE) { dirty = true; return; }
   const tmp = DB_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, DB_FILE);
 }
+
+// Dokument: på disk, eller i den externa lagringen
+const caseDir = ref => path.join(FILE_DIR, ref);
+async function putFile(ref, id, buf) {
+  if (STORE) return STORE.putFile(ref, id, buf);
+  fs.mkdirSync(caseDir(ref), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(path.join(caseDir(ref), id), buf, { mode: 0o600 });
+}
+async function getFile(ref, id) {
+  if (STORE) return STORE.getFile(ref, id);
+  try { return fs.readFileSync(path.join(caseDir(ref), id)); } catch { return null; }
+}
+async function delFile(ref, id) {
+  if (STORE) return STORE.delFile(ref, id);
+  fs.rmSync(path.join(caseDir(ref), id), { force: true });
+}
+async function delCaseFiles(ref) {
+  if (STORE) return STORE.delCaseFiles(ref);
+  fs.rmSync(caseDir(ref), { recursive: true, force: true });
+}
+
+// Spärrar mot missbruk sparas med ärendena så att de gäller även när servern är serverlös.
+// IP-adresser lagras bara som kortade hashar.
+const ipKey = ip => crypto.createHash('sha256').update('vidare:' + String(ip)).digest('hex').slice(0, 16);
+function rl(kind) {
+  db.rl = db.rl || {}; const t = db.rl[kind] = db.rl[kind] || {};
+  const now = Date.now();
+  for (const [k, v] of Object.entries(t)) {
+    if (Array.isArray(v) ? !v.some(x => x > now - 3600_000) : (v.until < now && v.at < now - 3600_000)) delete t[k];
+  }
+  return t;
+}
+const clientIp = req => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
 
 function newRef() {
   const y = new Date().getFullYear();
@@ -163,24 +217,30 @@ function newRef() {
 }
 
 // ---------- Sessioner ----------
-const sessions = new Map(); // token -> utgångstid
+// Sessionen är en signerad token (utgångstid + HMAC), så den fungerar utan minne mellan anrop.
+// Nyckeln härleds från lösenordet: byter du lösenord loggas alla ut.
+const sessionKey = () => crypto.createHash('sha256').update('vidare-session:' + (process.env.SESSION_SECRET || '') + ':' + ADMIN_PASSWORD).digest();
+function newSession() {
+  const exp = Date.now() + SESSION_HOURS * 3600_000, nonce = crypto.randomBytes(12).toString('hex');
+  const body = `${exp}.${nonce}`;
+  return body + '.' + crypto.createHmac('sha256', sessionKey()).update(body).digest('hex');
+}
 function cookies(req) {
   return Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(p => p[0]));
 }
 function authed(req) {
   const t = cookies(req).vidare_session;
-  const exp = t && sessions.get(t);
-  if (!exp) return false;
-  if (exp < Date.now()) { sessions.delete(t); return false; }
-  return true;
+  if (!ADMIN_PASSWORD || !t) return false;
+  const [exp, nonce, sig] = String(t).split('.');
+  if (!exp || !nonce || !sig || Number(exp) < Date.now()) return false;
+  const want = crypto.createHmac('sha256', sessionKey()).update(`${exp}.${nonce}`).digest('hex');
+  return sig.length === want.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
 }
 function safeEqual(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
   const hb = crypto.createHash('sha256').update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 }
-const loginAttempts = new Map();
-const appHits = new Map(); // ip -> tidpunkter för ansökningar (spärr mot missbruk) // ip -> {n, until}
 
 // ---------- Hjälpfunktioner ----------
 const SEC_HEADERS = {
@@ -235,7 +295,7 @@ const CASE_TYPES = ['avslag-ut', 'overklagande', 'visum', 'medborgarskap', 'arbe
 const STATUSES = ['ny', 'bedomning', 'erbjudande', 'aktiv', 'vilande', 'avslutad', 'hanvisad', 'avbojd'];
 
 // ---------- Dokument ----------
-const MAX_FILE = 10 * 1024 * 1024, MAX_FILES = 15, MAX_TOTAL = 40 * 1024 * 1024;
+const MAX_FILE = MAX_FILE_MB * 1024 * 1024, MAX_FILES = 15, MAX_TOTAL = 40 * 1024 * 1024;
 const UPLOAD_HOURS = 2, KOMPL_DAYS = 14;
 // Godkända format, kontrolleras mot filens första byte – inte bara filändelsen.
 function sniff(buf) {
@@ -257,10 +317,9 @@ function grantOk(c, t) {
   const g = c.uploadGrant;
   return !!(g && t && g.until > Date.now() && safeEqual(g.hash, hashToken(t)));
 }
-const caseDir = ref => path.join(FILE_DIR, ref);
 // Det som baksidan får se av ett ärende (utan nyckel-hashar)
 function view(c) {
-  const { uploadGrant, offerGrant, ...rest } = c;
+  const { uploadGrant, offerGrant, notifiedAt, ...rest } = c;
   return { ...rest, files: (c.files || []).map(publicFile), uploadOpenUntil: uploadGrant && uploadGrant.until > Date.now() ? uploadGrant.until : null,
     offerOpenUntil: offerGrant && offerGrant.until > Date.now() ? offerGrant.until : null };
 }
@@ -288,10 +347,10 @@ async function api(req, res, url) {
 
   // Publik: ny ansökan
   if (route === 'POST /api/ansokan') {
-    const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
-    const now0 = Date.now(), hits = (appHits.get(ip) || []).filter(t => t > now0 - 3600_000);
+    const ip = ipKey(clientIp(req)), tab = rl('app');
+    const now0 = Date.now(), hits = (tab[ip] || []).filter(t => t > now0 - 3600_000);
     if (hits.length >= 5) return send(res, 429, { error: 'Du har skickat flera ansökningar på kort tid. Vänta en stund och försök igen.' });
-    hits.push(now0); appHits.set(ip, hits);
+    hits.push(now0); tab[ip] = hits; save();
     let b; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
     if (b.website) return send(res, 200, { ok: true, ref: 'V-0000-000000' }); // honungsfälla mot spam
     const name = str(b.name, 120), email = str(b.email, 200), description = str(b.description, 8000);
@@ -323,11 +382,14 @@ async function api(req, res, url) {
     const upload = grant(c, UPLOAD_HOURS);
     db.cases.push(c); save();
     if (mailOn()) {
-      receipt(c).then(ok => { if (ok) { c.log.push({ at: new Date().toISOString(), text: 'Kvitto skickat med e-post' }); save(); } });
+      later(receipt(c).then(ok => { if (ok) { c.log.push({ at: new Date().toISOString(), text: 'Kvitto skickat med e-post' }); save(); } }));
       notifyOwner(c.ref, (Number(process.env.NOTIFY_DELAY) || 90) * 1000, 'ny'); // väntar in dokumenten som laddas upp direkt efter
     }
-    return send(res, 201, { ok: true, ref: c.ref, upload });
+    return send(res, 201, { ok: true, ref: c.ref, upload, maxFile: MAX_FILE });
   }
+
+  // Publik: gränser för uppladdning (visas i formuläret innan ansökan skickas)
+  if (route === 'GET /api/grans') return send(res, 200, { maxFile: MAX_FILE, maxFiles: MAX_FILES, maxTotal: MAX_TOTAL });
 
   // Publik: ladda upp ett dokument till ett ärende (kräver uppladdningsnyckel)
   const up = url.pathname.match(/^\/api\/ansokan\/(V-\d{4}-[0-9A-F]{6})\/(filer|status)$/);
@@ -336,13 +398,13 @@ async function api(req, res, url) {
     const t = req.headers['x-upload-key'] || '';
     if (!c || !grantOk(c, t)) return send(res, 403, { error: 'Länken för uppladdning gäller inte längre. Be om en ny.' });
     if (req.method === 'GET' && up[2] === 'status') {
-      return send(res, 200, { ref: c.ref, type: c.case.type, stage: c.case.stage, files: (c.files || []).map(f => ({ name: f.name, kind: f.kind, size: f.size, at: f.at })), until: c.uploadGrant.until });
+      return send(res, 200, { ref: c.ref, type: c.case.type, stage: c.case.stage, files: (c.files || []).map(f => ({ name: f.name, kind: f.kind, size: f.size, at: f.at })), until: c.uploadGrant.until, maxFile: MAX_FILE });
     }
     if (req.method !== 'POST' || up[2] !== 'filer') return send(res, 405, { error: 'Metoden stöds inte' });
     c.files = c.files || [];
     const total = c.files.reduce((s, f) => s + f.size, 0);
     if (c.files.length >= MAX_FILES) return send(res, 413, { error: `Högst ${MAX_FILES} filer per ärende.` });
-    let buf; try { buf = await readRaw(req, MAX_FILE); } catch { return send(res, 413, { error: 'Filen är större än 10 MB.' }); }
+    let buf; try { buf = await readRaw(req, MAX_FILE); } catch { return send(res, 413, { error: `Filen är större än ${MAX_FILE_MB} MB.` }); }
     if (!buf.length) return send(res, 400, { error: 'Filen är tom.' });
     if (total + buf.length > MAX_TOTAL) return send(res, 413, { error: 'Ärendet har nått gränsen på 40 MB.' });
     const kind = sniff(buf);
@@ -352,8 +414,7 @@ async function api(req, res, url) {
     name = name.replace(/[\\/\x00-\x1f]/g, '_').trim().slice(0, 120) || `dokument.${kind.ext}`;
     const f = { id: crypto.randomBytes(8).toString('hex'), name, kind: str(dec(req.headers['x-dokumenttyp']), 60) || 'Övrigt',
       mime: kind.mime, ext: kind.ext, size: buf.length, at: new Date().toISOString(), by: 'sökande' };
-    fs.mkdirSync(caseDir(c.ref), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(path.join(caseDir(c.ref), f.id), buf, { mode: 0o600 });
+    await putFile(c.ref, f.id, buf);
     c.files.push(f);
     c.log.push({ at: f.at, text: `Dokument uppladdat: ${f.kind} (${f.name})` });
     c.updatedAt = f.at; save();
@@ -416,23 +477,21 @@ async function api(req, res, url) {
 
   // Inloggning
   if (route === 'POST /api/login') {
-    const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress;
-    const a = loginAttempts.get(ip) || { n: 0, until: 0 };
+    const ip = ipKey(clientIp(req)), tab = rl('login');
+    const a = tab[ip] || { n: 0, until: 0, at: 0 };
     if (a.until > Date.now()) return send(res, 429, { error: 'För många försök. Vänta en stund.' });
     let b; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Ogiltig förfrågan' }); }
     if (!ADMIN_PASSWORD || !safeEqual(b.password || '', ADMIN_PASSWORD)) {
-      a.n++; if (a.n >= 5) { a.until = Date.now() + 10 * 60_000; a.n = 0; }
-      loginAttempts.set(ip, a);
+      a.n++; a.at = Date.now(); if (a.n >= 5) { a.until = Date.now() + 10 * 60_000; a.n = 0; }
+      tab[ip] = a; save();
       return send(res, 401, { error: ADMIN_PASSWORD ? 'Fel lösenord' : 'ADMIN_PASSWORD är inte satt på servern' });
     }
-    loginAttempts.delete(ip);
-    const token = crypto.randomBytes(32).toString('hex');
-    sessions.set(token, Date.now() + SESSION_HOURS * 3600_000);
+    if (tab[ip]) { delete tab[ip]; save(); }
+    const token = newSession();
     const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
     return send(res, 200, { ok: true }, { 'Set-Cookie': `vidare_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_HOURS * 3600}${secure}` });
   }
   if (route === 'POST /api/logout') {
-    sessions.delete(cookies(req).vidare_session);
     return send(res, 200, { ok: true }, { 'Set-Cookie': 'vidare_session=; Path=/; Max-Age=0' });
   }
 
@@ -499,13 +558,14 @@ async function api(req, res, url) {
     const f = (c.files || []).find(x => x.id === fm[3]);
     if (!f) return send(res, 404, { error: 'Filen finns inte' });
     if (req.method === 'DELETE') {
-      fs.rmSync(path.join(caseDir(c.ref), f.id), { force: true });
+      await delFile(c.ref, f.id);
       c.files = c.files.filter(x => x !== f);
       c.log.push({ at: new Date().toISOString(), text: `Dokument raderat: ${f.name}` }); save();
       return send(res, 200, { ok: true });
     }
     if (req.method !== 'GET') return send(res, 405, { error: 'Metoden stöds inte' });
-    let buf; try { buf = fs.readFileSync(path.join(caseDir(c.ref), f.id)); } catch { return send(res, 404, { error: 'Filen saknas på disken' }); }
+    const buf = await getFile(c.ref, f.id);
+    if (!buf) return send(res, 404, { error: 'Filen saknas i lagringen' });
     const inline = /^(application\/pdf|image\/(jpeg|png))$/.test(f.mime) && url.searchParams.get('ladda') !== '1';
     return send(res, 200, buf, {
       'Content-Type': f.mime, 'Cache-Control': 'no-store', 'Content-Security-Policy': f.mime === 'application/pdf' ? "default-src 'none'; style-src 'unsafe-inline'" : "sandbox; default-src 'none'; img-src 'self'",
@@ -519,7 +579,7 @@ async function api(req, res, url) {
     if (!c) return send(res, 404, { error: 'Ärendet finns inte' });
     if (req.method === 'GET') return send(res, 200, view(c));
     if (req.method === 'DELETE') { // gallring enligt GDPR – ärendet och alla dess dokument
-      fs.rmSync(caseDir(c.ref), { recursive: true, force: true });
+      await delCaseFiles(c.ref);
       db.cases = db.cases.filter(x => x !== c); save();
       return send(res, 200, { ok: true });
     }
@@ -551,17 +611,49 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'Okänd väg' });
 }
 
-http.createServer(async (req, res) => {
+// Vilka ärenden ett API-anrop behöver (för extern lagring): ett enda, inga eller alla.
+function scope(req, url) {
+  const m = url.pathname.match(/\/(V-\d{4}-[0-9A-F]{6})(\/|$)/);
+  if (m) return [m[1]];
+  if (/^\/api\/(ansokan|login|logout|grans|session|installningar)$/.test(url.pathname)) return [];
+  return null; // alla: ärendelistan, inställningar, Stripe
+}
+
+// Hanterar ett API-anrop. Med extern lagring: läs in, kör, vänta in mejl, spara.
+async function handleApi(req, res) {
+  const url = new URL(req.url, 'http://x');
+  if (!STORE) return api(req, res, url);
+  db = await STORE.load(scope(req, url)); dirty = false; LATER = [];
+  try {
+    await api(req, res, url);
+    await Promise.allSettled(LATER);
+  } finally { LATER = null; }
+  if (dirty) await STORE.save(db); // kastar vid krock, så att anropet får ett fel i stället för att data skrivs över
+}
+
+function useStore(store) { STORE = store; }
+// Om SITE_URL inte är satt används adressen som sidan faktiskt nås på.
+function siteUrl(u) { if (!SITE_URL && u) SITE_URL = String(u).replace(/\/$/, ''); }
+
+async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) return await handleApi(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Metoden stöds inte');
     serveStatic(req, res, url.pathname);
   } catch (e) {
-    console.error(e); send(res, 500, { error: 'Serverfel' });
+    console.error(e); if (!res.headersSent) send(res, 500, { error: 'Serverfel' });
   }
-}).listen(PORT, process.env.HOST || '0.0.0.0', () => {
+}
+
+module.exports = { handleApi, useStore, siteUrl, MAX_FILE_MB };
+
+if (require.main === module) {
+fs.mkdirSync(FILE_DIR, { recursive: true, mode: 0o700 });
+db = load();
+http.createServer(handler).listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`Vidare kör på port ${PORT}  –  baksida: /admin/`);
   console.log(payOn() ? 'Betalning via Stripe är på' : 'Betalning via Stripe är av – accepterade erbjudanden faktureras');
   console.log(mailOn() ? `E-post är på (avisering till ${MAIL.notify ? 'angiven adress' : 'ingen – NOTIFY_TO saknas'})` : 'E-post är av (BREVO_API_KEY och MAIL_FROM saknas)');
 });
+}

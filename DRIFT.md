@@ -1,6 +1,68 @@
 # Så får du Vidare i skarp drift – gratis
 
-Den här guiden tar dig från noll till en fungerande webbplats med HTTPS, ansökningar, dokumentuppladdning, e-post och dagliga säkerhetskopior. Allt ligger inom EU och kostar 0 kr.
+Det finns två vägar. Båda är gratis och ger samma webbplats: ansökningar, dokumentuppladdning, baksida, erbjudanden, e-post och betalning.
+
+| | **A. Netlify** (enklast) | **B. Egen server hos Oracle** |
+|---|---|---|
+| Tid första gången | ca 15 minuter | ca en timme |
+| Kräver | Ett GitHub-konto. Inget betalkort, inga kommandon. | Betalkort för kontroll, och några inklistrade kommandon |
+| Adress | `något.netlify.app` | `något.duckdns.org` |
+| Var data finns | Ärenden och dokument lagras i Frankfurt. Själva programmet körs i USA på gratisnivån. | Allt i Stockholm eller Frankfurt |
+| Största fil | 4 MB (stora foton förminskas automatiskt) | 10 MB |
+| Gränser | 300 krediter per månad. Varje publicering kostar 15, besök och ansökningar lite. Tar de slut pausas sidan till nästa månad. | Inga, men servern sköter du själv |
+| Säkerhetskopior | Netlify lagrar redundant. Ingen egen kopia. | Dagligen, sparas i 30 dagar |
+
+**Mitt råd:** börja med A för att komma igång. Ärendena innehåller känsliga personuppgifter, så om du vill att allt ska behandlas inom EU byter du till B innan verksamheten växer. Ärendena kan flyttas.
+
+E-post (Brevo) och betalning (Stripe) ställs in på samma sätt för båda vägarna, se avsnitt 5 och 5 b.
+
+> **Innan riktiga ärenden tas emot**, se avsnittet *Innan du tar emot riktiga ansökningar* längst ned.
+
+---
+
+# A. Netlify
+
+## A1. Skapa kontot och koppla koden
+
+1. Gå till **netlify.com** och välj *Sign up* → **Sign up with GitHub**. Logga in med det GitHub-konto där koden finns (`dalarud/mig`).
+2. Välj **Add new project → Import an existing project → GitHub**. Godkänn att Netlify får läsa förrådet `mig`. Du kan begränsa åtkomsten till just det förrådet.
+3. Inställningar för projektet:
+   - **Branch to deploy:** `claude/upbeat-edison-ilye9v` (eller `main` om du har slagit ihop koden dit)
+   - **Base directory**, **Build command** och **Publish directory**: lämna tomma. De läses från filen `netlify.toml`.
+4. Under **Environment variables** (*Add environment variables*) lägger du in:
+
+| Namn | Värde |
+|---|---|
+| `ADMIN_PASSWORD` | Ett långt lösenord till baksidan, minst 16 tecken |
+| `BREVO_API_KEY` | Nyckeln från Brevo (avsnitt 5) |
+| `MAIL_FROM` | Avsändaradressen du verifierat hos Brevo |
+| `NOTIFY_TO` | Din adress för aviseringar |
+| `STRIPE_SECRET_KEY` | Valfritt, se avsnitt 5 b |
+| `STRIPE_WEBHOOK_SECRET` | Valfritt, se avsnitt 5 b |
+
+   Bara `ADMIN_PASSWORD` krävs för att komma igång. Resten kan du lägga till senare under *Project configuration → Environment variables*. Efter en ändring väljer du *Deploys → Trigger deploy*.
+5. Klicka **Deploy**. Efter någon minut får du en adress som `slumpord-123.netlify.app`.
+
+## A2. Ge sidan ett bättre namn
+
+*Project configuration → General → Change project name*, till exempel `vidare-hjalp`. Adressen blir `vidare-hjalp.netlify.app`. Har du senare en egen domän lägger du till den under *Domain management*. HTTPS ordnas automatiskt.
+
+## A3. Prova
+
+Gör som i avsnitt 7 nedan. Webhook-adressen för Stripe blir `https://vidare-hjalp.netlify.app/api/stripe/webhook`.
+
+## A4. Bra att veta
+
+- **Varje gång koden ändras** på grenen publiceras sidan på nytt, och det drar 15 krediter. Krediterna räcker till omkring 15–20 publiceringar i månaden plus normal trafik. Under *Project configuration → Build & deploy → Continuous deployment* kan du stoppa automatiska publiceringar (*Stop builds*) och i stället publicera manuellt.
+- **Förbrukningen** ser du under *Usage & billing* i ditt Netlify-team.
+- **Ärendena** finns i *Blobs* (menyn för projektet). Där kan du se att de finns, men läs och hantera dem via baksidan.
+- **Prova lokalt** utan att publicera: `npm install` och sedan `ADMIN_PASSWORD=test node scripts/netlify-lokal.mjs`. Det kör Netlify-varianten med Netlifys egen lagringsemulator på http://localhost:8888.
+
+---
+
+# B. Egen server hos Oracle
+
+Den här vägen tar dig från noll till en egen server med HTTPS, ansökningar, dokumentuppladdning, e-post och dagliga säkerhetskopior. Allt ligger inom EU och kostar 0 kr.
 
 Det tar ungefär en timme första gången. Du behöver inte kunna programmera, men du kommer att klistra in några kommandon.
 
@@ -11,10 +73,6 @@ Det tar ungefär en timme första gången. Du behöver inte kunna programmera, m
 | HTTPS | Let's Encrypt, ordnas automatiskt av programmet Caddy | 0 kr |
 | E-post | Brevo, gratisnivån (300 mejl per dag) | 0 kr |
 | Betalning (valfritt) | Stripe. Utan Stripe faktureras den som accepterar i stället. | Ingen fast avgift, bara en avgift per betalning |
-
-> **Innan riktiga ärenden tas emot**, se avsnittet *Innan du tar emot riktiga ansökningar* längst ned.
-
----
 
 ## 1. Skapa ett konto hos Oracle Cloud
 
@@ -148,7 +206,8 @@ Säkerhetskopiorna ligger på samma server. Ladda hem en kopia någon gång i m�
 
 - **Verksamhetsform och F-skatt.** Du behöver en registrerad verksamhet för att ta betalt. Se KONCEPT.md för för- och nackdelar med enskild firma, aktiebolag och ideell förening, bland annat vad som blir offentligt om dig.
 - **Bisyssla.** Är du fortfarande statligt anställd, anmäl bisysslan till arbetsgivaren (7 § LOA).
-- **Personuppgiftsbiträdesavtal.** Oracle och Brevo har sådana avtal som en del av sina villkor. Spara en kopia av dem. Du är personuppgiftsansvarig.
+- **Personuppgiftsbiträdesavtal.** Oracle, Netlify, Brevo och Stripe har sådana avtal (*Data Processing Agreement*, DPA) som en del av sina villkor. Spara en kopia av dem. Du är personuppgiftsansvarig.
+- **Överföring utanför EU.** Med Netlify på gratisnivån körs programmet i USA, även om ärenden och dokument lagras i Frankfurt. Läs vad Netlifys DPA säger om överföring till USA, och bedöm om det räcker för känsliga uppgifter. Annars välj väg B.
 - **Gallring.** Integritetspolicyn lovar att ansökningar som inte leder till uppdrag raderas senast sex månader efter beskedet. Gå igenom arkivet varje månad.
 - **Ansvarsförsäkring.** Överväg en konsultansvarsförsäkring.
 
