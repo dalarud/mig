@@ -101,6 +101,34 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://vidare-vagledning.netlify.app/guider/forsorjningskrav-anhoriginvandring/</loc>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/forsorjningskrav-anhoriginvandring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/maintenance-requirement-family/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/guider/arbetstillstand-lonekrav/</loc>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/arbetstillstand-lonekrav/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/work-permit-salary-requirement/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/guider/utvisning-efter-avslag/</loc>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/utvisning-efter-avslag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/removal-after-final-refusal/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/guider/forlanga-uppehallstillstand/</loc>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/forlanga-uppehallstillstand/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/extending-a-residence-permit/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://vidare-vagledning.netlify.app/guider/</loc>
     <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/"/>
@@ -146,6 +174,34 @@
     <loc>https://vidare-vagledning.netlify.app/en/guides/swedish-citizenship-new-rules-2026/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/swedish-citizenship-new-rules-2026/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/medborgarskap-nya-regler-2026/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/en/guides/maintenance-requirement-family/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/maintenance-requirement-family/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/forsorjningskrav-anhoriginvandring/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/en/guides/work-permit-salary-requirement/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/work-permit-salary-requirement/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/arbetstillstand-lonekrav/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/en/guides/removal-after-final-refusal/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/removal-after-final-refusal/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/utvisning-efter-avslag/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vidare-vagledning.netlify.app/en/guides/extending-a-residence-permit/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vidare-vagledning.netlify.app/en/guides/extending-a-residence-permit/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://vidare-vagledning.netlify.app/guider/forlanga-uppehallstillstand/"/>
     <lastmod>2026-12-13</lastmod>
     <priority>0.8</priority>
   </url>

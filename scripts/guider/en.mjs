@@ -227,4 +227,165 @@ export const guider = [
     ],
     relaterat: ['long-processing-time', 'refused-by-migrationsverket', 'how-to-write-an-appeal'],
   },
+  {
+    slug: 'maintenance-requirement-family',
+    sv: 'forsorjningskrav-anhoriginvandring',
+    title: 'Maintenance requirement for family reunification in Sweden – new rules from 1 October 2026',
+    kort: 'Maintenance requirement for family',
+    desc: 'What the maintenance requirement means when your family moves to Sweden, what changed on 1 October 2026, the two-year rule for sponsors with temporary permits, and what applies to extensions.',
+    lead: 'On 1 October 2026 the rules for family reunification in Sweden became stricter. The amount went up, the requirement now also applies when family members extend their permits, and a sponsor who has a temporary permit must usually have lived here for two years. Here is how it fits together.',
+    body: `
+<h2>What the maintenance requirement is</h2>
+<p>When a family member applies for a residence permit to live with you in Sweden, you as the <b>sponsor</b> (anknytningsperson) may have to show that you can support yourself and your family, and that you have housing of sufficient size and standard. Support is counted as what is left each month after housing costs have been paid.</p>
+<p>The requirement does not apply in every situation. There are exceptions, for example in some cases where the sponsor has been granted protection in Sweden and the family existed before they came here. Which rules apply depends on your and your family's situation.</p>
+
+<h2>What changed on 1 October 2026</h2>
+<ul>
+<li><b>A higher amount.</b> The amount the sponsor must have left after housing costs was raised. The figure is recalculated, so always check the current amount with Migrationsverket before you apply.</li>
+<li><b>It now applies to extensions too.</b> Previously, support was mainly assessed at the first application. Now the requirement also applies when a family member applies for an extension. For extensions, the family members' own income can normally also be counted if you live in the same household.</li>
+<li><b>Two-year rule.</b> If the sponsor has a temporary residence permit, they must as a main rule have lived in Sweden with a residence permit for two years when the family applies. There are exceptions, including for refugees whose relationship existed before they came to Sweden.</li>
+</ul>
+
+<h2>The transitional rule to know about</h2>
+<p>If the family member was granted their permit <b>before 1 October 2026</b> and applies for an extension <b>no later than 1 October 2027</b>, the higher amount does not apply. From 2 October 2027 the higher amount applies to all applications. If you need to extend within the next year it pays not to wait too long, but no earlier than extensions may be applied for.</p>
+
+<h2>Common reasons for refusal</h2>
+<ul>
+<li><b>The income is not lasting.</b> A probationary or short temporary job can carry less weight than a permanent one. Include your employment contract, payslips and ideally a statement of how long the job lasts.</li>
+<li><b>The housing is not enough.</b> A first-hand tenancy or owned home with enough rooms for the family carries most weight. A sublet must last long enough.</li>
+<li><b>The calculation is wrong.</b> Check how the authority did its sums. Mistakes in housing costs or in which income was counted are more common than you would think, and they can be appealed.</li>
+</ul>
+
+<h2>Young adults</h2>
+<p>From 1 October 2026, young adults who were granted a permit as children can apply for an extension based on their ties to their parents if they are between 18 and 21, or older if they live with the parent and are particularly dependent on them. There are also temporary rules until 31 December 2027. They cover young adults with a removal decision, and applications for work or study permits that may be made from inside Sweden. Read the conditions carefully on Migrationsverket's website.</p>
+
+<p>Refused because of the maintenance requirement? Read <a href="/en/guides/refused-by-migrationsverket/">Refused by Migrationsverket</a> on how to work out your deadline.</p>`,
+    kallor: [
+      ['Migrationsverket: New rules for family reunification and young adults from 1 October (Swedish)', 'https://www.migrationsverket.se/nyheter/nyhetsarkiv/2026-10-01-nya-regler-for-anhoriginvandring-och-unga-vuxna-fran-1-oktober.html'],
+      ['Government bill 2025/26:301 Stricter conditions for family reunification (Swedish)', 'https://data.riksdagen.se/dokument/hd03301'],
+    ],
+    relaterat: ['relationship-not-genuine', 'extending-a-residence-permit', 'refused-by-migrationsverket'],
+  },
+  {
+    slug: 'work-permit-salary-requirement',
+    sv: 'arbetstillstand-lonekrav',
+    title: 'Swedish work permit salary requirement 2026 – 90 percent of the median salary',
+    kort: 'Work permit salary requirement',
+    desc: 'Since 1 June 2026 the salary for a Swedish work permit must be at least 90 percent of the median salary. How it is calculated, which occupations have a lower level, what applies to extensions, and other changes.',
+    lead: 'Since 1 June 2026 the salary for a Swedish work permit must be at least 90 percent of the median salary in Sweden. The transitional rule for extensions has now ended. Here is what it means for you and your employer.',
+    body: `
+<h2>How much the salary must be</h2>
+<p>The monthly salary must be <b>at least 90 percent of the median salary</b> published by Statistics Sweden (SCB) that applies when you apply. With the median of 38,300 SEK that applies from 16 June 2026, the requirement is <b>34,470 SEK a month</b>. The amount changes when SCB publishes a new median, so always check the current figure with Migrationsverket.</p>
+<p>The salary must also be in line with Swedish collective agreements or what is customary in the occupation. Meeting the amount is not enough if the pay is still below the agreed level.</p>
+
+<h2>Occupations and groups with a lower level</h2>
+<p>For some occupations and groups the level is <b>75 percent of the median</b> instead, currently 28,725 SEK. These include:</p>
+<ul>
+<li>some health and care occupations, such as assistant nurses and care assistants</li>
+<li>some technical occupations, such as IT technicians, welders and maintenance mechanics</li>
+<li>some occupations in farming, forestry and the food industry</li>
+<li>people who have studied or done research in Sweden and are applying for their first work permit, for a limited time</li>
+<li>foreign-trained doctors, dentists and nurses who are obtaining a Swedish licence</li>
+</ul>
+<p>The list of occupations is in the Aliens Ordinance and can change. If your occupation is no longer on the list when you extend, the normal 90 percent level applies.</p>
+
+<h2>Extensions</h2>
+<p>During a transitional period, people who applied for an extension <b>by 1 December 2026</b> could be assessed against the old 80 percent level. That period is over. If you apply for an extension now, the new requirement applies. If your salary is below the level, talk to your employer well before your permit expires. See also <a href="/en/guides/extending-a-residence-permit/">Extending a residence permit</a>.</p>
+
+<h2>Other changes from 1 June 2026</h2>
+<ul>
+<li><b>Health insurance.</b> If you will be in Sweden for one year or less, you must have, or have applied for, comprehensive health insurance.</li>
+<li><b>Closer checks on employers.</b> A permit can be refused if the employer has, for example, been convicted of certain offences or sanctioned for employing people without work permits.</li>
+<li><b>New offences.</b> Exploiting foreign workers and trading in work permits are now crimes. If someone asks you to pay for a work permit or a job, treat it as a warning sign.</li>
+<li><b>EU Blue Cards</b> can now be valid for up to four years.</li>
+</ul>
+
+<h2>Common reasons for refusal</h2>
+<ul>
+<li>The salary in the job offer is below the level, for example because it is stated per hour and part time.</li>
+<li>Insurance is missing or not taken out by the employer.</li>
+<li>For extensions: pay or conditions during the previous period did not match what the permit was based on. Keep your payslips for the whole period.</li>
+</ul>`,
+    kallor: [
+      ['Migrationsverket: Salary requirement for work permits (Swedish)', 'https://www.migrationsverket.se/ordforklaringar/lonekrav-for-arbetstillstand.html'],
+      ['Migrationsverket: New rules for work permits from 1 June 2026 (Swedish)', 'https://www.migrationsverket.se/nyhetsarkiv/nyareglerforarbetstillstandfran1juni2026.5.4d7d222919d2a911cf74c2.html'],
+    ],
+    relaterat: ['extending-a-residence-permit', 'refused-by-migrationsverket', 'long-processing-time'],
+  },
+  {
+    slug: 'removal-after-final-refusal',
+    sv: 'utvisning-efter-avslag',
+    title: 'Final refusal in Sweden – what happens now?',
+    kort: 'After a final refusal',
+    desc: 'When a refusal with a removal decision can no longer be appealed in Sweden: time for voluntary departure, entry bans, impediments to enforcement and when the decision stops applying.',
+    lead: 'Once a decision has become final (laga kraft) it can no longer be appealed. That does not mean every door is closed. Here is what applies, and what is important not to get wrong.',
+    body: `
+<h2>What a final decision means</h2>
+<p>A decision becomes final when it can no longer be appealed, either because the deadline has passed or because the court has had the last word. If the decision includes refusal of entry or expulsion (avvisning or utvisning), it is then to be enforced, which means you are to leave Sweden.</p>
+
+<h2>Time for voluntary departure</h2>
+<p>The decision usually states how long you have to leave voluntarily. If you leave within that time you can usually avoid an entry ban. If you do not leave in time, Migrationsverket can decide on an <b>entry ban</b>. It applies throughout the Schengen area and can last up to five years, longer if the person is considered a serious threat to public order and security.</p>
+
+<h2>When the decision stops applying</h2>
+<p>Since 1 April 2025, a refusal-of-entry or expulsion decision from Migrationsverket or a migration court stops applying <b>five years from the day you left the country</b> in line with the decision. If an entry ban runs longer, the decision applies until the ban ends. This means a decision does <b>not</b> expire while you stay in Sweden, as many people believe based on the older rules.</p>
+
+<h2>Impediments to enforcement</h2>
+<p>If something new has happened since the decision, there may be an impediment to enforcing it. Examples are a serious illness, the country you are to go to refusing to accept you, or a risk of persecution because of something that has not been assessed before.</p>
+<ul>
+<li>Migrationsverket can grant a permit on its own initiative if there is an impediment (Chapter 12, Section 18 of the Aliens Act).</li>
+<li>You can also invoke <b>new circumstances</b> yourself and ask for a new assessment (Chapter 12, Section 19). The bar is high: the circumstances must be new, they must be likely to amount to a lasting impediment, and you must not have been able to raise them before, or must have a valid excuse for not doing so.</li>
+</ul>
+<p>Repeating reasons that have already been assessed will not lead to a new assessment. What matters is whether there is something genuinely new.</p>
+
+<h2>Applying on other grounds</h2>
+<p>The option to switch from asylum to a work permit from inside Sweden (spårbyte) has been abolished. Other permits, such as for work or family, must as a main rule be applied for from your home country after you have left. There are temporary exceptions, including for young adults who were granted permits as children. See the <a href="/en/guides/maintenance-requirement-family/">family reunification guide</a> for the new rules.</p>
+
+<h2>Getting help</h2>
+<p>In cases about impediments to enforcement you may sometimes be entitled to public counsel. Ask for it. I can help you see whether there is anything new worth raising and put the evidence together, but I cannot promise any outcome.</p>`,
+    kallor: [
+      ['Riksdag committee report 2024/25:SfU17 (Swedish)', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/preskription-av-avlagsnandebeslut-avskaffande-av_hc01sfu17/'],
+      ['Government bill 2024/25:92 (Swedish)', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/preskription-av-avlagsnandebeslut-och-vissa-fragor-om_hc0392/'],
+    ],
+    relaterat: ['refused-by-migrationsverket', 'how-to-write-an-appeal', 'maintenance-requirement-family'],
+  },
+  {
+    slug: 'extending-a-residence-permit',
+    sv: 'forlanga-uppehallstillstand',
+    title: 'Extending a Swedish residence permit – how to avoid the most common mistakes',
+    kort: 'Extending your permit',
+    desc: 'When and how to apply to extend a Swedish residence or work permit, whether you can stay and work while you wait, why you should avoid travelling, and the new requirements in 2026.',
+    lead: 'The most important thing about an extension is to apply before your current permit expires. If you do, you can usually stay, and often work, while you wait. Here is the rest of what you need to know.',
+    body: `
+<h2>Apply before your permit expires</h2>
+<p>Your application must reach Migrationsverket <b>before your current permit stops being valid</b>. If you apply too late it becomes a new first application, and you may then have to apply from your home country. There is also an earliest date from which you may apply, which Migrationsverket states for each permit type.</p>
+
+<h2>Can you stay and work while you wait?</h2>
+<ul>
+<li><b>Staying:</b> if you applied in time you can usually stay in Sweden until the decision, even if your old card expires.</li>
+<li><b>Working:</b> if you have had a work permit for at least six months and applied for an extension before it expired, you may keep working while you wait. If you have had it for a shorter time, this does not apply.</li>
+<li><b>Show your employer:</b> keep the confirmation that your application was received. It shows that you applied in time.</li>
+</ul>
+
+<h2>Avoid travelling</h2>
+<p>You need a valid permit to re-enter Sweden. If you travel while your application is being processed and your card has expired, you may have to stay abroad until the decision. If you must travel, find out what applies to you first.</p>
+
+<h2>New requirements that affect extensions in 2026</h2>
+<ul>
+<li><b>Work permits:</b> the salary must now be at least 90 percent of the median salary for extensions too. The transitional rule only covered applications received by 1 December 2026. Read <a href="/en/guides/work-permit-salary-requirement/">Work permit salary requirement</a>.</li>
+<li><b>Family:</b> since 1 October 2026 the maintenance requirement is also assessed for extensions. Read <a href="/en/guides/maintenance-requirement-family/">Maintenance requirement for family reunification</a>.</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>Pay dropped during the period.</b> When a work permit is extended, Migrationsverket checks that pay and conditions throughout the previous period matched what the permit was based on. A period of too-low pay can lead to refusal. There are exceptions, for example if the employer discovered and corrected the error on their own.</li>
+<li><b>Changing employer without a new permit.</b> During the first years a work permit is tied to a specific employer and occupation.</li>
+<li><b>An incomplete application.</b> The application waits until what is missing has come in. Send everything from the start.</li>
+</ul>
+<p>Has processing dragged on? Read <a href="/en/guides/long-processing-time/">Long processing time</a>.</p>`,
+    kallor: [
+      ['Migrationsverket: You have applied for an extension (work, Swedish)', 'https://www.migrationsverket.se/du-vantar-pa-beslut/arbeta/du-har-ansokt-om-forlangning.html'],
+      ['Migrationsverket: Salary requirement for work permits (Swedish)', 'https://www.migrationsverket.se/ordforklaringar/lonekrav-for-arbetstillstand.html'],
+    ],
+    relaterat: ['work-permit-salary-requirement', 'maintenance-requirement-family', 'long-processing-time'],
+  },
 ];
